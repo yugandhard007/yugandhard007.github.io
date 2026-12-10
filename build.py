@@ -242,7 +242,7 @@ def build_index():
   <div class="hero-grid"><div>
   <span class="badge"><span class="pulse"></span>{e(s['available'])}</span>
   <h1>{e(s['headline'])}</h1>
-  <p class="who">&gt; {e(s['name'])} · {e(s['role'])} · <span class="typed" data-words='{e(words)}'></span></p>
+  <p class="who">&gt; {e(s['name'])} · {e(s['role'])}<br>&gt; building <span class="typed" data-words='{e(words)}'></span></p>
   <p class="lede">{e(s['intro'])}</p>
   <div class="cta-row">
     <a class="btn btn-primary" href="#work">See the work {ICON['arrow']}</a>
@@ -264,7 +264,7 @@ def build_index():
       <a href="{e(s['github'])}" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">{ICON['gh']} GitHub</span>{ICON['ext']}</a>
       <a href="{e(s['linkedin'])}" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">{ICON['in']} LinkedIn</span>{ICON['ext']}</a>
       {('<a href="' + e(s['calendar']) + '" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">' + ICON['cal'] + ' Book a call</span>' + ICON['ext'] + '</a>') if s.get('calendar') else ''}
-      <a href="#" data-copy="{e(s['email'])}"><span style="display:flex;gap:10px;align-items:center">{ICON['mail']} <span class="lab">{e(s['email'])}</span></span></a>
+      <a href="mailto:{e(s['email'])}"><span style="display:flex;gap:10px;align-items:center">{ICON['mail']} <span class="lab">{e(s['email'])}</span></span></a>
     </div></div>
   </div>
   {hire_strip()}

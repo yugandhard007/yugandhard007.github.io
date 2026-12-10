@@ -10,7 +10,7 @@ SRC = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/por
 WALK = {"ad-click-prediction", "campaign-sales-prediction", "co2-emission-analysis", "image-generation-agent", "ecommerce-support-agents", "domain-specific-rag", "ipl-match-analytics", "ecommerce-marketing-sales-analysis", "video-action-recognition", "ultrasound-landmark-segmentation"}
 P = json.loads((ROOT / "data/projects.json").read_text())
 (ROOT / "assets/decks").mkdir(parents=True, exist_ok=True)
-SKIP_VIDEO = {"co2-emission-analysis"}  # numbers being re-validated
+SKIP_VIDEO = set()  # numbers being re-validated
 for p in P:
     repo = p["repo"].rstrip("/").rsplit("/", 1)[-1]
     deck = SRC / "decks" / f"{repo}.pdf"
