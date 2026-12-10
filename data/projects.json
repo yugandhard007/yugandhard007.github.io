@@ -1,0 +1,1140 @@
+[
+  {
+    "slug": "claimsense",
+    "title": "ClaimSense",
+    "subtitle": "Agentic motor-insurance claims processor, stress-tested",
+    "category": "agents",
+    "featured": false,
+    "tagline": "A LangGraph agent that settles car-insurance claims end to end: reads claim PDFs, cites policy clauses, computes the payable, scores fraud and routes to auto-approve, an adjuster or the investigations unit.",
+    "metrics": [
+      {
+        "value": "41/41",
+        "label": "hard edge-case claims correct",
+        "from": "32/41"
+      },
+      {
+        "value": "16/16",
+        "label": "injected LLM faults contained",
+        "from": "3/16"
+      },
+      {
+        "value": "0",
+        "label": "wrong auto-approvals",
+        "from": "4"
+      }
+    ],
+    "problem": "An insurance agent that only passes its own sample claims proves nothing: the sample payables were computed by the same rules under test. Wrong auto-approvals and overpayments are the costly failures, and they hide in edge cases.",
+    "approach": [
+      "Wrote 41 hard claims labelled by hand from the policy wording, each payable cross-checked by an independent calculator that shares no code with the rules.",
+      "Built an offline harness that feeds every claim through the real rules with perfect LLM outputs, so any error is a rules error; it runs in CI on every push.",
+      "Injected five realistic LLM mistakes (missed exclusion, 12-hour time, blank dates) across 16 claims to test containment.",
+      "Fixed the 9 claims the original rules got wrong: overpayments, unsafe auto-approvals, a false fraud signal and a crash."
+    ],
+    "pipeline": [
+      "Claim PDFs",
+      "Extract + validate",
+      "Coverage (cites clauses)",
+      "Payable calculator",
+      "Fraud score",
+      "Route: auto / adjuster / SIU"
+    ],
+    "stack": [
+      "LangGraph",
+      "Python",
+      "Pydantic",
+      "Docker",
+      "Terraform",
+      "pytest"
+    ],
+    "repo": "https://github.com/yugandhard007/claimsense-insurance-claims-agent",
+    "image": "",
+    "video": "assets/video/claimsense-insurance-claims-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-claimsense-insurance-claims-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "inventory-agent-aws",
+    "title": "Inventory Planning Agent on AWS",
+    "subtitle": "Tells a planner what to reorder, when and how much",
+    "category": "agents",
+    "featured": true,
+    "tagline": "An LLM agent backed by real inventory maths (safety stock, reorder point, EOQ) instead of model guesses. Gradio UI, FastAPI backend, deployed to ECS Fargate with CloudFormation and an OIDC GitHub Actions pipeline.",
+    "metrics": [
+      {
+        "value": "-78%",
+        "label": "inventory held ($98k vs $448k)"
+      },
+      {
+        "value": "99.7%",
+        "label": "fill rate, same as the rule it replaced"
+      },
+      {
+        "value": "26/26",
+        "label": "correct tool use; p50 2.2 s, $0.52 per 1k queries"
+      }
+    ],
+    "problem": "Planners reorder with a flat rule of thumb that over-stocks slow movers and still runs out of volatile ones. A chatbot that guesses numbers would make it worse.",
+    "approach": [
+      "Every number in an answer comes from a tool; the prompt forbids invented figures and the eval checks for it.",
+      "Continuous-review (s, Q) policy re-estimated from the last 90 days of sales, rounded to supplier MOQ.",
+      "365-day back-test over 40 SKUs against the rule it replaces.",
+      "Per-request logging of latency, tokens and tools; GET /metrics reports p50/p95."
+    ],
+    "pipeline": [
+      "Planner question",
+      "ALB",
+      "Gradio UI (Fargate)",
+      "FastAPI agent loop",
+      "Tools: planning maths + SQLite on EFS",
+      "Answer with sources"
+    ],
+    "stack": [
+      "FastAPI",
+      "Gradio",
+      "Tool calling",
+      "AWS ECS Fargate",
+      "CloudFormation",
+      "GitHub Actions OIDC",
+      "SQLite"
+    ],
+    "repo": "https://github.com/yugandhard007/inventory-agent-aws",
+    "image": "assets/img/inventory-backtest.png",
+    "video": "assets/video/inventory-agent-aws.mp4",
+    "deck": "assets/decks/inventory-agent-aws.pdf",
+    "cover": "",
+    "poster": "assets/img/poster-inventory-agent-aws.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "ai-tutor-rag",
+    "title": "AI Tutor: Agentic RAG",
+    "subtitle": "Docs tutor for YOLO, Supervision and LangGraph with a link for every claim",
+    "category": "rag",
+    "featured": true,
+    "tagline": "An agent decides when to search, what to search for and when to open a page and read further, instead of the usual retrieve-once-and-hope pipeline. 350 pages, about 5k heading-aware chunks, hybrid BM25 + dense retrieval.",
+    "metrics": [
+      {
+        "value": "91%",
+        "label": "answers correct (one-shot RAG 78%)"
+      },
+      {
+        "value": "0.91",
+        "label": "hybrid retrieval hit@6"
+      },
+      {
+        "value": "60",
+        "label": "labelled questions"
+      }
+    ],
+    "problem": "One-shot RAG fails on how-to and multi-library questions: one search rarely covers them, and the answer drifts from the docs.",
+    "approach": [
+      "Cleaned MkDocs and MDX docs at pinned commits; expanded API stubs from library source with Python's ast so class docs are searchable.",
+      "Chunked on headings, never inside a code block, with deep links per chunk.",
+      "Benchmarked BM25 vs dense vs hybrid (RRF) retrieval, then agent vs one-shot end to end on correctness, grounding, link validity, latency and cost.",
+      "Reported the trade-off honestly: the agent is more correct but slower (7.5 s vs 3.9 s) and uses more tokens."
+    ],
+    "pipeline": [
+      "Docs repos (pinned)",
+      "Clean + chunk",
+      "BM25 + embeddings",
+      "LangGraph agent + doc tools",
+      "FastAPI SSE stream",
+      "Web UI with citations"
+    ],
+    "stack": [
+      "LangGraph",
+      "FastAPI",
+      "BM25",
+      "Embeddings",
+      "RRF",
+      "Docker",
+      "GitHub Actions"
+    ],
+    "repo": "https://github.com/yugandhard007/ai-tutor-rag-app",
+    "image": "",
+    "video": "assets/video/ai-tutor-rag-app.mp4",
+    "deck": "assets/decks/ai-tutor-rag-app.pdf",
+    "cover": "",
+    "poster": "assets/img/poster-ai-tutor-rag-app.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "agent-guardrails-observability",
+    "title": "Agent Guardrails & Observability",
+    "subtitle": "An inventory agent you can trust with real stock data",
+    "category": "agents",
+    "featured": false,
+    "tagline": "Every step is guarded (input, tool arguments, actions, final answer) and traced with OpenTelemetry, so you can see why an answer was given or refused and what it cost.",
+    "metrics": [
+      {
+        "value": "92%",
+        "label": "prompt attacks blocked, 0% false positives",
+        "from": "33% / 5%"
+      },
+      {
+        "value": "98%",
+        "label": "correct product resolution",
+        "from": "64%"
+      },
+      {
+        "value": "15/15",
+        "label": "injected faults caught"
+      }
+    ],
+    "problem": "A typical tool-calling agent with a 'be safe' system prompt is easy to jailbreak with invisible characters or base64, blocks normal questions, answers about the wrong product and fires actions with no brakes.",
+    "approach": [
+      "Input guard that normalises Unicode, strips invisible characters, undoes leetspeak and base64, then matches intent-level patterns.",
+      "Tool guard with a product resolver that returns candidates when text is ambiguous instead of guessing.",
+      "Approval, allow-list and rate limit for actions; output guard for grounding, leaks and PII.",
+      "Cache keyed on question and data version, and an OpenTelemetry trace waterfall per request."
+    ],
+    "pipeline": [
+      "Question",
+      "Input guard",
+      "Cache (question + data version)",
+      "LLM",
+      "Tool guard + resolver",
+      "Output guard",
+      "Answer + trace"
+    ],
+    "stack": [
+      "Python",
+      "OpenTelemetry",
+      "Tool calling",
+      "pytest",
+      "Guardrails"
+    ],
+    "repo": "https://github.com/yugandhard007/agent-guardrails-observability",
+    "image": "assets/img/guardrails-eval.png",
+    "video": "assets/video/agent-guardrails-observability.mp4",
+    "deck": "assets/decks/agent-guardrails-observability.pdf",
+    "cover": "",
+    "image2": "assets/img/guardrails-trace.png",
+    "poster": "assets/img/poster-agent-guardrails-observability.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "license-plate-blurring",
+    "title": "License-Plate Privacy Blurring",
+    "subtitle": "Street-view anonymiser with a recall-first detector",
+    "category": "cv",
+    "featured": true,
+    "tagline": "YOLOv8n fine-tuned for licence plates, with a threshold chosen for recall (a missed plate is a privacy leak) and adaptive blur, packaged as a command-line anonymiser.",
+    "metrics": [
+      {
+        "value": "0.90",
+        "label": "test mAP@50 (precision 0.93)"
+      },
+      {
+        "value": "~0.94",
+        "label": "recall at the recall-first threshold"
+      },
+      {
+        "value": "5.7 ms",
+        "label": "per image, 3.0M params"
+      }
+    ],
+    "problem": "Street-level imagery must not expose plates. Off-the-shelf detectors miss small and angled plates, and a single miss is a privacy failure.",
+    "approach": [
+      "Audited the data first: removed 1,197 unlabelled images and 288 orphan labels that would teach plates as background.",
+      "Fine-tuned YOLOv8n on 22k images at 640 px; reported validation mAP@50 0.83 as the conservative number.",
+      "Picked the operating threshold (0.10) for recall, because a missed plate is a privacy leak.",
+      "Blur strength scaled to plate size so small plates stay unreadable."
+    ],
+    "pipeline": [
+      "Image / video",
+      "YOLOv8n plate detector",
+      "Recall-first threshold",
+      "Adaptive blur",
+      "Anonymised output"
+    ],
+    "stack": [
+      "YOLOv8",
+      "PyTorch",
+      "OpenCV",
+      "Python"
+    ],
+    "repo": "https://github.com/yugandhard007/license-plate-privacy-blurring",
+    "image": "assets/img/plate-pr.png",
+    "video": "assets/video/license-plate-privacy-blurring.mp4",
+    "deck": "assets/decks/license-plate-privacy-blurring.pdf",
+    "metrics_note": "",
+    "cover": "assets/img/plate-hero.jpg",
+    "poster": "assets/img/poster-license-plate-privacy-blurring.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "finance-research-agent",
+    "title": "Finance Research Agent",
+    "subtitle": "Equity research memos from SEC 10-K filings, every number traced",
+    "category": "agents",
+    "featured": false,
+    "tagline": "Plans the research, fetches 10-K facts and prices in parallel, validates them with deterministic checks, scores with a rules table and writes a memo in which every number is traced to source data.",
+    "metrics": [
+      {
+        "value": "108/108",
+        "label": "injected data faults caught"
+      },
+      {
+        "value": "97%",
+        "label": "fabricated numbers caught by grounding check"
+      },
+      {
+        "value": "100%",
+        "label": "10-K figure extraction accuracy"
+      }
+    ],
+    "problem": "LLMs are good at language and bad at arithmetic. A research memo with one invented figure is worse than no memo.",
+    "approach": [
+      "Claude only where language helps; every number, check and verdict in tested code.",
+      "Planner, approval gate, parallel tool waves, validator, self-correcting re-plan, rules scorecard, memory, writer and grounding check.",
+      "8-check release gate in CI."
+    ],
+    "pipeline": [
+      "Question",
+      "Planner",
+      "Approve plan",
+      "Parallel tools (10-K, prices, DCF)",
+      "Validator",
+      "Scorecard",
+      "Writer",
+      "Grounding check"
+    ],
+    "stack": [
+      "Claude API",
+      "Pydantic",
+      "SEC EDGAR XBRL",
+      "Python"
+    ],
+    "repo": "https://github.com/yugandhard007/finance-research-agent",
+    "image": "",
+    "video": "assets/video/finance-research-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-finance-research-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "ecommerce-support-agents",
+    "title": "E-commerce Support Agents",
+    "subtitle": "Multi-agent support desk on Amazon Bedrock AgentCore",
+    "category": "agents",
+    "featured": false,
+    "tagline": "A supervisor routes each customer message to orders, catalogue, policy and returns agents. Customer data isolation does not depend on the model, money logic is deterministic and every write needs confirmation.",
+    "metrics": [
+      {
+        "value": "4+1",
+        "label": "specialist agents + supervisor"
+      },
+      {
+        "value": "53",
+        "label": "eval cases in 14 categories"
+      },
+      {
+        "value": "0",
+        "label": "tools that take a customer id from the model"
+      }
+    ],
+    "problem": "Support agents that read a customer id from the prompt can be talked into another customer's data, and refunds computed by a model are not auditable.",
+    "approach": [
+      "Customer id from the verified Cognito token, captured in tool closures.",
+      "Refund rules in code; returns and cancellations only after explicit confirmation.",
+      "Long-term preferences in AgentCore Memory; single-agent baseline for comparison."
+    ],
+    "pipeline": [
+      "API Gateway (Cognito)",
+      "Lambda",
+      "AgentCore Runtime",
+      "Supervisor",
+      "Orders / Catalog / Policy / Returns",
+      "DynamoDB"
+    ],
+    "stack": [
+      "Strands Agents",
+      "Bedrock AgentCore",
+      "Lambda",
+      "Cognito",
+      "DynamoDB",
+      "SAM"
+    ],
+    "repo": "https://github.com/yugandhard007/ecommerce-support-agents",
+    "image": "",
+    "video": "assets/video/ecommerce-support-agents.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-ecommerce-support-agents.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "bug-fixing-agent",
+    "title": "Bug-Fixing Agent",
+    "subtitle": "Test-driven agent that fixes failing tests on its own",
+    "category": "agents",
+    "featured": true,
+    "tagline": "Reproduces the failure, localises suspect files, patches and re-runs tests until they pass. A fix is accepted only when the test command really passes, scored against hidden tests.",
+    "metrics": [
+      {
+        "value": "20/20",
+        "label": "seeded bugs solved on hidden tests"
+      },
+      {
+        "value": "18/20",
+        "label": "buggy file ranked first by the localiser"
+      },
+      {
+        "value": "65",
+        "label": "unit tests in CI"
+      }
+    ],
+    "problem": "Crash-driven 'self-healing' agents reward hiding errors in try/except and can't see silent bugs that return the wrong value.",
+    "approach": [
+      "Sandboxed workspace, tests read-only, exact unique-match edits.",
+      "Localiser ranks suspects from traceback frames and test imports (buggy file top-1 in 18/20).",
+      "Oracle replay proves every task is solvable; ablations on localisation and bug reports."
+    ],
+    "pipeline": [
+      "Project",
+      "Sandbox copy",
+      "Run tests",
+      "Localise",
+      "LLM + tools",
+      "Guarded edit",
+      "Re-run until pass"
+    ],
+    "stack": [
+      "Claude API",
+      "Python",
+      "pytest",
+      "GitHub Actions"
+    ],
+    "repo": "https://github.com/yugandhard007/bug-fixing-agent",
+    "image": "",
+    "video": "assets/video/bug-fixing-agent.mp4",
+    "deck": "assets/decks/bug-fixing-agent.pdf",
+    "cover": "",
+    "poster": "assets/img/poster-bug-fixing-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "meeting-notes-agent",
+    "title": "Meeting Notes Agent",
+    "subtitle": "Decisions and action items, each backed by a verbatim quote",
+    "category": "agents",
+    "featured": false,
+    "tagline": "Turns a transcript into decisions, owners, deadlines and open questions. A deterministic check confirms each quote was really said before the item is kept. Runs locally or serverless on AWS.",
+    "metrics": [
+      {
+        "value": "100%",
+        "label": "action-item precision",
+        "from": "91%"
+      },
+      {
+        "value": "90%",
+        "label": "decision precision",
+        "from": "67%"
+      },
+      {
+        "value": "12",
+        "label": "labelled meetings, 78 gold items"
+      }
+    ],
+    "problem": "Plain summarise prompts invent owners, keep reassigned tasks and turn 'we should look into' into commitments.",
+    "approach": [
+      "Pydantic structured output.",
+      "Quote grounding with one repair round, then removal of what still fails.",
+      "Chunk-and-merge for long meetings that keeps the final version of a reassigned task."
+    ],
+    "pipeline": [
+      "Transcript",
+      "Parse speakers",
+      "Extract (structured)",
+      "Grounding check",
+      "Repair round",
+      "Notes JSON + Markdown"
+    ],
+    "stack": [
+      "Claude API",
+      "Pydantic",
+      "AWS Lambda",
+      "S3",
+      "SAM"
+    ],
+    "repo": "https://github.com/yugandhard007/meeting-summary-agent",
+    "image": "",
+    "video": "assets/video/meeting-summary-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-meeting-summary-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "travel-planner-agent",
+    "title": "Travel Planner Agent",
+    "subtitle": "Tool-calling trip planner with hybrid RAG, memory and an MCP server",
+    "category": "rag",
+    "featured": false,
+    "tagline": "Recommends Indian destinations by month, interests and budget, prices the trip, cites guide sections and remembers each user's preferences. The same tools are served over MCP.",
+    "metrics": [
+      {
+        "value": "0.86",
+        "label": "retrieval MRR@10 (hybrid)"
+      },
+      {
+        "value": "27/28",
+        "label": "agent eval checks passed"
+      },
+      {
+        "value": "0",
+        "label": "rule violations in 391 recommendations"
+      }
+    ],
+    "problem": "Trip-planning chatbots hallucinate prices and seasons and forget what the user said last time.",
+    "approach": [
+      "30 curated destinations in SQLite; all prices and seasons computed in Python.",
+      "Hybrid BM25 + Chroma retrieval with RRF and citations.",
+      "Long-term memory of profile facts, trips and standing rules; local-guide sub-agent."
+    ],
+    "pipeline": [
+      "User (Streamlit / MCP)",
+      "Planner agent",
+      "Memory",
+      "Toolbox",
+      "SQLite + hybrid RAG",
+      "Guide sub-agent"
+    ],
+    "stack": [
+      "MCP",
+      "ChromaDB",
+      "BM25",
+      "SQLite",
+      "Streamlit"
+    ],
+    "repo": "https://github.com/yugandhard007/travel-planner-agent",
+    "image": "assets/img/travel-explore.png",
+    "video": "assets/video/travel-planner-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-travel-planner-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "research-writer",
+    "title": "Research, Write, Verify",
+    "subtitle": "Fact-checked multi-agent article writer over MCP",
+    "category": "agents",
+    "featured": false,
+    "tagline": "A research agent and a writing agent served over MCP, plus a claim verifier that checks every factual claim against the research and rejects verdicts whose quoted evidence isn't really there.",
+    "metrics": [
+      {
+        "value": "97%",
+        "label": "evidence recall at k=6"
+      },
+      {
+        "value": "54",
+        "label": "labelled claims in the fact-check set"
+      },
+      {
+        "value": "3",
+        "label": "agents over MCP"
+      }
+    ],
+    "problem": "A writing agent paraphrases research and small details drift: a default value, an error code, a version number. A style reviewer can't catch it.",
+    "approach": [
+      "Claim extraction, BM25 evidence retrieval, LLM judge with supported / contradicted / not-found verdicts.",
+      "Quote check downgrades any verdict whose evidence isn't in the research.",
+      "Fact-check reviews go to the editor ahead of style comments."
+    ],
+    "pipeline": [
+      "Guideline",
+      "Research agent (MCP)",
+      "research.md",
+      "Writer",
+      "Claim verifier",
+      "Editor loop",
+      "Article + fact check"
+    ],
+    "stack": [
+      "MCP",
+      "LangGraph",
+      "BM25",
+      "LLM-as-judge"
+    ],
+    "repo": "https://github.com/yugandhard007/research-writer-multi-agent",
+    "image": "",
+    "video": "assets/video/research-writer-multi-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-research-writer-multi-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "llm-evals-toolkit",
+    "title": "LLM Evals Toolkit",
+    "subtitle": "Test LLM agents the way you test software",
+    "category": "evals",
+    "featured": true,
+    "tagline": "Code checks wherever a rule can decide, an LLM judge for what a rule can't, judge calibration against human labels, and confidence intervals so a +5% isn't mistaken for progress.",
+    "metrics": [
+      {
+        "value": "kappa 0.53",
+        "label": "judge vs human agreement, measured before trusting it"
+      },
+      {
+        "value": "+25 pts",
+        "label": "tool-use gain confirmed (p = 0.031)"
+      },
+      {
+        "value": "CI gate",
+        "label": "per-tag release gate that fails the build"
+      }
+    ],
+    "problem": "Most agent evals send everything to an unchecked LLM judge and report pass rates without error bars. On a 25-case eval, one flipped case moves the pass rate by 4 points.",
+    "approach": [
+      "Deterministic scorers first: contains, regex, JSON, tool-call assertions and latency, exact and free.",
+      "Rubric LLM judge, calibrated against human labels (TPR, TNR, Cohen's kappa) with a bias-corrected pass rate.",
+      "Paired bootstrap and McNemar tests for A/B, plus a sample-size planner.",
+      "Real run with a Claude judge found the judge too strict (TPR 0.62, TNR 1.00) and showed an overall gain was not significant (p = 0.25) while the tool-use gain was."
+    ],
+    "pipeline": [
+      "Cases",
+      "Runner",
+      "Code scorers + LLM judge",
+      "Calibration",
+      "Report with CIs",
+      "Compare runs"
+    ],
+    "stack": [
+      "Python",
+      "Claude API",
+      "Statistics",
+      "GitHub Actions",
+      "CLI"
+    ],
+    "repo": "https://github.com/yugandhard007/llm-evals-toolkit",
+    "image": "",
+    "video": "assets/video/llm-evals-toolkit.mp4",
+    "deck": "assets/decks/llm-evals-toolkit.pdf",
+    "cover": "",
+    "poster": "assets/img/poster-llm-evals-toolkit.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "code-generation-agent",
+    "title": "Code Generation Agent",
+    "subtitle": "Serverless agent that writes code, writes its own tests and repairs",
+    "category": "agents",
+    "featured": false,
+    "tagline": "Claude writes code, a second call writes tests from the spec alone, code runs in a locked-down sandbox and failures go back for repair. Benchmarked on 23 tasks with hidden tests.",
+    "metrics": [
+      {
+        "value": "23",
+        "label": "benchmark tasks with hidden tests"
+      },
+      {
+        "value": "59",
+        "label": "offline tests in CI"
+      },
+      {
+        "value": "3",
+        "label": "repair rounds max"
+      }
+    ],
+    "problem": "A one-shot 'write me code' call returns something that looks right; whether it runs or handles the spec is left to the user.",
+    "approach": [
+      "Coder and tester never see each other's output.",
+      "Sandbox with no credentials and CPU, memory and time limits.",
+      "Starter vs single-call vs agent comparison on cost and latency."
+    ],
+    "pipeline": [
+      "POST /generate",
+      "API Gateway",
+      "Lambda",
+      "Coder",
+      "Tester",
+      "Sandbox",
+      "Repair",
+      "S3"
+    ],
+    "stack": [
+      "AWS Lambda",
+      "API Gateway",
+      "Claude",
+      "S3"
+    ],
+    "repo": "https://github.com/yugandhard007/code-generation-agent",
+    "image": "",
+    "video": "assets/video/code-generation-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-code-generation-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "image-generation-agent",
+    "title": "Image Generation Agent",
+    "subtitle": "An image generator that checks its own work",
+    "category": "agents",
+    "featured": false,
+    "tagline": "Claude plans the prompt, a Stability model on Bedrock draws it, then Claude looks at the image, scores it against the brief and rewrites the prompt until it passes.",
+    "metrics": [
+      {
+        "value": "20",
+        "label": "stress briefs (counts, positions, negation)"
+      },
+      {
+        "value": "Blind",
+        "label": "pairwise judge vs one-shot"
+      },
+      {
+        "value": "34",
+        "label": "offline tests"
+      }
+    ],
+    "problem": "One-shot prompt-to-image calls often miss part of the brief, so teams regenerate by hand.",
+    "approach": [
+      "Planner writes a visual checklist.",
+      "Vision critic scores and lists what's missing.",
+      "Same seed, new prompt, so score changes come from the prompt."
+    ],
+    "pipeline": [
+      "POST /jobs",
+      "Planner",
+      "Image model",
+      "Vision critic",
+      "Refine",
+      "S3 + presigned link"
+    ],
+    "stack": [
+      "Bedrock",
+      "Claude vision",
+      "Lambda",
+      "S3",
+      "SAM"
+    ],
+    "repo": "https://github.com/yugandhard007/image-generation-agent",
+    "image": "",
+    "video": "assets/video/image-generation-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-image-generation-agent.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "mini-coding-agent",
+    "title": "minicoder",
+    "subtitle": "A small, inspectable coding agent",
+    "category": "agents",
+    "featured": false,
+    "tagline": "Reads a bug report, explores a repo with tools, reproduces the failure, edits and re-runs tests until they pass. Under 1,000 lines and no agent framework.",
+    "metrics": [
+      {
+        "value": "<1k",
+        "label": "lines, no framework"
+      },
+      {
+        "value": "20",
+        "label": "bug-fix tasks with hidden tests"
+      },
+      {
+        "value": "Sandbox",
+        "label": "path jail, read-only tests"
+      }
+    ],
+    "problem": "Coding agents edit the tests, overfit, wander outside the project or loop forever.",
+    "approach": [
+      "Each failure mode handled explicitly with guards and budgets.",
+      "Prompt caching, adaptive thinking and cost tracking.",
+      "Benchmark harness checked with no-change and reference-fix baselines."
+    ],
+    "pipeline": [
+      "Bug report",
+      "Agent loop",
+      "Guards",
+      "Tools",
+      "Workspace",
+      "Grader"
+    ],
+    "stack": [
+      "Claude API",
+      "Python",
+      "pytest"
+    ],
+    "repo": "https://github.com/yugandhard007/mini-coding-agent",
+    "image": "",
+    "video": "assets/video/mini-coding-agent.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-mini-coding-agent.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "domain-specific-rag",
+    "title": "Domain-Specific RAG",
+    "subtitle": "Cited answers over the Hugging Face docs, on CPU",
+    "category": "rag",
+    "featured": false,
+    "tagline": "Milvus Lite, bge-small and Qwen2.5-1.5B on CPU with cited answers, three-layer refusal guardrails and a labelled eval set with thresholds declared up front.",
+    "metrics": [
+      {
+        "value": "0.80",
+        "label": "retrieval MRR"
+      },
+      {
+        "value": "0",
+        "label": "hallucinated answers in eval"
+      },
+      {
+        "value": "6/8",
+        "label": "pre-declared thresholds met"
+      }
+    ],
+    "problem": "RAG demos rarely declare what 'good' means before measuring.",
+    "approach": [
+      "Thresholds declared before the run.",
+      "Refusal guardrails at retrieval, prompt and output.",
+      "All six stages in one end-to-end notebook."
+    ],
+    "pipeline": [
+      "Docs",
+      "Chunk",
+      "bge-small",
+      "Milvus Lite",
+      "Qwen2.5-1.5B",
+      "Cited answer"
+    ],
+    "stack": [
+      "Milvus",
+      "bge-small",
+      "Qwen2.5",
+      "Transformers"
+    ],
+    "repo": "https://github.com/yugandhard007/domain-specific-rag",
+    "image": "",
+    "video": "assets/video/domain-specific-rag.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-domain-specific-rag.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "sql-query-env",
+    "title": "SQL Query Environment",
+    "subtitle": "RL environment for text-to-SQL agents (OpenEnv)",
+    "category": "rag",
+    "featured": false,
+    "tagline": "Agents answer business questions by writing SQLite and get graded, shaped rewards over multiple attempts. Destructive SQL is rejected and penalised. Live on Hugging Face Spaces.",
+    "metrics": [
+      {
+        "value": "Multi-turn",
+        "label": "feedback per attempt"
+      },
+      {
+        "value": "Shaped",
+        "label": "rewards usable for RL"
+      },
+      {
+        "value": "Live",
+        "label": "on Hugging Face Spaces"
+      }
+    ],
+    "problem": "Most text-to-SQL benchmarks score one shot; analysts iterate.",
+    "approach": [
+      "OpenEnv-compatible API.",
+      "Partial credit and penalties for syntax errors and destructive statements.",
+      "FastAPI + Docker."
+    ],
+    "pipeline": [
+      "Question + schema",
+      "Agent SQL",
+      "Sandboxed SQLite",
+      "Grader",
+      "Shaped reward"
+    ],
+    "stack": [
+      "OpenEnv",
+      "FastAPI",
+      "Docker",
+      "SQLite"
+    ],
+    "repo": "https://github.com/yugandhard007/sql-query-env",
+    "image": "",
+    "video": "assets/video/sql-query-env.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-sql-query-env.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "vehicle-counting",
+    "title": "Vehicle Counting & Tracking",
+    "subtitle": "Line-crossing counts on traffic video",
+    "category": "cv",
+    "featured": false,
+    "tagline": "YOLOv8 detection with ByteTrack tracking and line-crossing counts on traffic video, compared against a DETR pipeline.",
+    "metrics": [
+      {
+        "value": "YOLOv8",
+        "label": "+ ByteTrack tracking"
+      },
+      {
+        "value": "DETR",
+        "label": "compared"
+      },
+      {
+        "value": "Video",
+        "label": "real traffic footage"
+      }
+    ],
+    "problem": "Counting vehicles needs stable IDs across frames, or the same car is counted twice.",
+    "approach": [
+      "Per-frame detection, ByteTrack IDs, directional line crossing."
+    ],
+    "pipeline": [
+      "Video",
+      "YOLOv8",
+      "ByteTrack",
+      "Line crossing",
+      "Counts"
+    ],
+    "stack": [
+      "YOLOv8",
+      "ByteTrack",
+      "DETR",
+      "OpenCV"
+    ],
+    "repo": "https://github.com/yugandhard007/vehicle-counting-tracking-cv",
+    "image": "assets/img/vehicle-counting.jpg",
+    "video": "assets/video/vehicle-counting-tracking-cv.mp4",
+    "deck": "",
+    "cover": "assets/img/vehicle-counting.jpg",
+    "poster": "assets/img/poster-vehicle-counting-tracking-cv.jpg",
+    "video_label": "Demo recording of the running system"
+  },
+  {
+    "slug": "action-recognition",
+    "title": "Video Action Recognition",
+    "subtitle": "UCF101 with key-frame selection and ConvLSTM + attention",
+    "category": "cv",
+    "featured": false,
+    "tagline": "Histogram-based key-frame selection plus ConvLSTM and attention on EfficientNet features.",
+    "metrics": [
+      {
+        "value": "0.88",
+        "label": "validation accuracy (10 classes)"
+      }
+    ],
+    "problem": "",
+    "approach": [],
+    "pipeline": [],
+    "stack": [
+      "TensorFlow",
+      "EfficientNet",
+      "ConvLSTM"
+    ],
+    "repo": "https://github.com/yugandhard007/video-action-recognition",
+    "image": "",
+    "video": "assets/video/video-action-recognition.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-video-action-recognition.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "medical-imaging",
+    "title": "Medical Imaging: Ultrasound & Blood Cells",
+    "subtitle": "Landmark detection, segmentation and cell detection",
+    "category": "cv",
+    "featured": false,
+    "tagline": "Cranium ultrasound landmark regression and DUCKNet/U-Net segmentation; blood-cell detection comparing Faster R-CNN and YOLOv3.",
+    "metrics": [
+      {
+        "value": "U-Net",
+        "label": "DUCKNet segmentation"
+      },
+      {
+        "value": "Faster R-CNN",
+        "label": "vs YOLOv3"
+      }
+    ],
+    "problem": "",
+    "approach": [],
+    "pipeline": [],
+    "stack": [
+      "PyTorch",
+      "U-Net",
+      "Faster R-CNN",
+      "YOLOv3"
+    ],
+    "repo": "https://github.com/yugandhard007/ultrasound-landmark-segmentation",
+    "image": "",
+    "video": "assets/video/ultrasound-landmark-segmentation.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-ultrasound-landmark-segmentation.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "ad-click-prediction",
+    "title": "Ad Click (CTR) Prediction",
+    "subtitle": "Found the leak before trusting the AUC",
+    "category": "ds",
+    "featured": false,
+    "tagline": "Showed user-CTR features leak (AUC 0.95 on a random split, 0.50 on future days), then built a leak-free blend. Ad fatigue is the main driver.",
+    "metrics": [
+      {
+        "value": "0.633",
+        "label": "leak-free AUC"
+      },
+      {
+        "value": "1.83x",
+        "label": "top-decile lift"
+      }
+    ],
+    "problem": "",
+    "approach": [],
+    "pipeline": [],
+    "stack": [
+      "LightGBM",
+      "scikit-learn",
+      "pandas"
+    ],
+    "repo": "https://github.com/yugandhard007/ad-click-prediction",
+    "image": "assets/img/adclick-eval.png",
+    "video": "assets/video/ad-click-prediction.mp4",
+    "deck": "assets/decks/ad-click-prediction.pdf",
+    "cover": "",
+    "poster": "assets/img/poster-ad-click-prediction.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "co2-emission",
+    "title": "CO2 Emissions by Vehicle Design",
+    "subtitle": "Design-only model and a confounded claim, corrected",
+    "category": "ds",
+    "featured": false,
+    "tagline": "Models CO2 emissions from vehicle design only, and tests the popular 'CVT saves 80 g/km' claim against vehicle size, which explains most of it.",
+    "metrics": [
+      {
+        "value": "80 g/km",
+        "label": "claimed CVT saving, mostly explained by vehicle size"
+      },
+      {
+        "value": "Re-run",
+        "label": "model metrics being re-validated"
+      }
+    ],
+    "problem": "",
+    "approach": [],
+    "pipeline": [],
+    "stack": [
+      "XGBoost",
+      "statsmodels",
+      "pandas"
+    ],
+    "repo": "https://github.com/yugandhard007/co2-emission-analysis",
+    "image": "assets/img/co2-leaderboard.png",
+    "deck": "",
+    "cover": "",
+    "hide_repo": true
+  },
+  {
+    "slug": "campaign-sales",
+    "title": "Influencer Campaign Sales Prediction",
+    "subtitle": "Messy data, honest uncertainty",
+    "category": "ds",
+    "featured": false,
+    "tagline": "Per-row data-quality flags; Ridge beat tuned boosting on all 15 folds; every forecast ships with a verified 90% range.",
+    "metrics": [
+      {
+        "value": "0.52",
+        "label": "hold-out R2"
+      },
+      {
+        "value": "15/15",
+        "label": "folds where Ridge won"
+      }
+    ],
+    "problem": "",
+    "approach": [],
+    "pipeline": [],
+    "stack": [
+      "scikit-learn",
+      "Optuna",
+      "pandas"
+    ],
+    "repo": "https://github.com/yugandhard007/campaign-sales-prediction",
+    "image": "assets/img/campaign-models.png",
+    "video": "assets/video/campaign-sales-prediction.mp4",
+    "deck": "assets/decks/campaign-sales-prediction.pdf",
+    "cover": "",
+    "poster": "assets/img/poster-campaign-sales-prediction.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "ecommerce-analysis",
+    "title": "E-commerce Marketing & Sales",
+    "subtitle": "Where the revenue and the ROI really come from",
+    "category": "ds",
+    "featured": false,
+    "tagline": "Marketing ROI of 169-276% by month; the premium 28% of customers bring 64% of revenue; coupons don't lift basket size.",
+    "metrics": [
+      {
+        "value": "64%",
+        "label": "revenue from 28% of customers"
+      },
+      {
+        "value": "169-276%",
+        "label": "monthly marketing ROI"
+      }
+    ],
+    "problem": "",
+    "approach": [],
+    "pipeline": [],
+    "stack": [
+      "pandas",
+      "SQL",
+      "statsmodels"
+    ],
+    "repo": "https://github.com/yugandhard007/ecommerce-marketing-sales-analysis",
+    "image": "assets/img/ecom-cohort.png",
+    "video": "assets/video/ecommerce-marketing-sales-analysis.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-ecommerce-marketing-sales-analysis.jpg",
+    "video_label": "Walk-through of the findings"
+  },
+  {
+    "slug": "ipl-analytics",
+    "title": "IPL Match Analytics",
+    "subtitle": "1,095 matches and a leak caught",
+    "category": "ds",
+    "featured": false,
+    "tagline": "Found that venue and strength features leaked the result (AUC 0.83 fell to about 0.49 once fixed, with tests). Toss and venue insights stand; pre-match outcome is near a coin flip.",
+    "metrics": [
+      {
+        "value": "1,095",
+        "label": "matches analysed"
+      },
+      {
+        "value": "0.83 to 0.49",
+        "label": "AUC after removing leakage"
+      }
+    ],
+    "problem": "",
+    "approach": [],
+    "pipeline": [],
+    "stack": [
+      "pandas",
+      "scikit-learn"
+    ],
+    "repo": "https://github.com/yugandhard007/ipl-match-analytics",
+    "image": "assets/img/ipl-toss.png",
+    "video": "assets/video/ipl-match-analytics.mp4",
+    "deck": "",
+    "cover": "",
+    "poster": "assets/img/poster-ipl-match-analytics.jpg",
+    "video_label": "Walk-through of the findings"
+  }
+]

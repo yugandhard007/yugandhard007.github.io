@@ -1,0 +1,154 @@
+{
+  "name": "Yugandhar Dhande",
+  "initials": "YD",
+  "role": "AI / ML Engineer",
+  "headline": "I build AI systems that are measured, not just demoed.",
+  "intro": "Agentic AI, RAG and computer vision, taken from the first data audit to a deployed service, with an eval suite that says whether a change actually helped.",
+  "location": "Pune, India",
+  "email": "yugandhar.dhande.ds@gmail.com",
+  "github": "https://github.com/yugandhard007",
+  "linkedin": "https://www.linkedin.com/in/yugandhar-dhande/",
+  "resume": "",
+  "site_url": "https://yugandhard007.github.io/",
+  "available": "Open to AI/ML engineer and applied scientist roles",
+  "stats": [
+    {
+      "value": 14,
+      "suffix": "",
+      "label": "agentic AI systems built and benchmarked"
+    },
+    {
+      "value": 25,
+      "suffix": "+",
+      "label": "end-to-end projects on GitHub"
+    },
+    {
+      "value": 300,
+      "suffix": "+",
+      "label": "labelled eval cases across projects"
+    }
+  ],
+  "now": {
+    "title": "Founding Engineer (AI/ML)",
+    "org": "OWNE Intelligence FZCO",
+    "text": "Building a production computer-vision platform on Google Cloud, from data to deployment."
+  },
+  "experience": [
+    {
+      "role": "Founding Engineer (AI/ML)",
+      "org": "OWNE Intelligence FZCO",
+      "when": "Jul 2026 – Present",
+      "text": "Building a production computer-vision platform on Google Cloud end to end: data pipelines, detection and OCR models, evaluation on frozen holdouts, and the cloud platform. Lead a team of interns."
+    },
+    {
+      "role": "Freelance AI Engineer, Agentic Systems",
+      "org": "Mindrift (Toloka)",
+      "when": "Jan 2026 – Jul 2026",
+      "text": "Designed and evaluated multi-step tool-use agent trajectories for LLM training: tool-call correctness, argument schemas, task completion and error recovery, with gold trajectories and rubrics."
+    },
+    {
+      "role": "Assistant Professor",
+      "org": "Chinmaya Vishwa Vidyapeeth, Kochi",
+      "when": "Aug 2024 – Oct 2025",
+      "text": "Taught Machine Learning, Deep Learning, Computer Vision and Image Processing; won a Rs 1 lakh research grant for an AI project."
+    },
+    {
+      "role": "M.Tech, Data Science",
+      "org": "IIT Palakkad",
+      "when": "2022 – 2024",
+      "text": "Machine learning, deep learning and computer vision."
+    },
+    {
+      "role": "Engineer",
+      "org": "Santosh Fabrications Pvt Ltd",
+      "when": "Apr 2020 – Jun 2022",
+      "text": "Analytics-led design: material waste down 8.9%, efficiency up 12%."
+    }
+  ],
+  "principles": [
+    {
+      "title": "Own it end to end",
+      "text": "Data, model, API, infrastructure, CI and the README. I take a product from nothing to running without waiting for hand-offs."
+    },
+    {
+      "title": "Measure before claiming",
+      "text": "Every project ships with a labelled test set, a baseline and a number. If a change can't move the number, it doesn't ship."
+    },
+    {
+      "title": "Cost and latency are features",
+      "text": "Cost per query, p50 latency and token use are tracked per request. Money, maths and permissions live in tested code, not in the prompt."
+    },
+    {
+      "title": "Async-friendly writing",
+      "text": "Clear READMEs, architecture notes and eval reports, so a team in another time zone can pick up the work. Every repo here is the proof."
+    }
+  ],
+  "stack": [
+    "Python",
+    "PyTorch",
+    "LangGraph",
+    "Claude API",
+    "OpenAI",
+    "MCP",
+    "Strands Agents",
+    "FastAPI",
+    "AWS Lambda",
+    "Bedrock AgentCore",
+    "ECS Fargate",
+    "GCP",
+    "Docker",
+    "GitHub Actions",
+    "OpenTelemetry",
+    "YOLOv8",
+    "ByteTrack",
+    "OpenCV",
+    "Milvus",
+    "ChromaDB",
+    "BM25 + dense RRF",
+    "scikit-learn",
+    "LightGBM",
+    "XGBoost",
+    "pandas",
+    "SQL"
+  ],
+  "headline_alt": "",
+  "featured_order": [
+    "llm-evals-toolkit",
+    "ai-tutor-rag",
+    "bug-fixing-agent",
+    "inventory-agent-aws",
+    "license-plate-blurring"
+  ],
+  "terminal": [
+    [
+      "bug-fixing-agent",
+      "20/20 solved on hidden tests"
+    ],
+    [
+      "ai-tutor-rag",
+      "91% correct vs 78% one-shot"
+    ],
+    [
+      "inventory-agent",
+      "78% less stock, 99.7% fill"
+    ],
+    [
+      "license-plate",
+      "mAP50 0.90 · recall ~0.94"
+    ],
+    [
+      "llm-evals",
+      "tool use +25 pts, p = 0.031"
+    ]
+  ],
+  "hire": {
+    "title": "Founding AI engineer, 0 → 1",
+    "items": [
+      "Remote or relocation: US, Europe, Australia, UAE, Singapore",
+      "UTC+5:30, overlaps Gulf hours, Europe mornings and APAC",
+      "Agents, RAG, evals and computer vision, shipped end to end"
+    ]
+  },
+  "calendar": "https://calendly.com/yugandhar-dhande-ds",
+  "hero_demo": "license-plate-blurring"
+}
