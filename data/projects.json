@@ -912,27 +912,43 @@
   {
     "slug": "action-recognition",
     "title": "Video Action Recognition",
-    "subtitle": "UCF101 with key-frame selection and ConvLSTM + attention",
+    "subtitle": "UCF101, 21 action classes, tested on unseen videos",
     "category": "cv",
     "featured": false,
-    "tagline": "Histogram-based key-frame selection plus ConvLSTM and attention on EfficientNet features.",
+    "tagline": "Adaptive key-frame selection plus EfficientNetV2-L features, attention and a bidirectional LSTM, evaluated on the official group-disjoint UCF101 test split.",
     "metrics": [
       {
-        "value": "0.88",
-        "label": "validation accuracy, 10 UCF101 classes"
+        "value": "0.879",
+        "label": "test accuracy, 21 classes, unseen test videos"
       },
       {
-        "value": "0.48 → 0.88",
-        "label": "from-scratch ConvLSTM to attention model (validation)"
+        "value": "0.47 → 0.84",
+        "label": "from-scratch model to pretrained features"
+      },
+      {
+        "value": "4 of 5",
+        "label": "backbones where histogram frame selection was best"
       }
     ],
-    "problem": "",
-    "approach": [],
-    "pipeline": [],
+    "problem": "Recognising human actions in video needs a few informative frames, not all of them, and an honest test on videos the model has never seen.",
+    "approach": [
+      "32 UCF101 categories grouped into 21 action classes; tested on the official split (testlist01), so test groups never appear in training.",
+      "Adaptive histogram-difference frame selection, best for 4 of 5 backbones by 1–2 points.",
+      "Pretrained CNN features lift accuracy from 0.47 (from scratch) to 0.84; EfficientNetV2-L + attention + BiLSTM reaches 0.879.",
+      "Joint project with Suraj Kumar Sahoo, guided by Dr. Mrinal Kanti Das."
+    ],
+    "pipeline": [
+      "Video",
+      "Key-frame selection",
+      "EfficientNetV2-L features",
+      "Attention",
+      "BiLSTM",
+      "21-class label"
+    ],
     "stack": [
       "TensorFlow",
-      "EfficientNet",
-      "ConvLSTM"
+      "EfficientNetV2",
+      "BiLSTM"
     ],
     "repo": "https://github.com/yugandhard007/video-action-recognition",
     "image": "",
