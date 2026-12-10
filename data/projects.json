@@ -373,25 +373,26 @@
     "subtitle": "Test-driven agent that fixes failing tests on its own",
     "category": "agents",
     "featured": true,
-    "tagline": "Reproduces the failure, localises suspect files, patches and re-runs tests until they pass. A fix is accepted only when the test command really passes, scored against hidden tests.",
+    "tagline": "Reproduces the failure, localises suspect files, patches and re-runs tests until they pass. Scored on a 32-task benchmark with hidden tests, including misleading tracebacks, multi-bug and issue-only tasks.",
     "metrics": [
       {
-        "value": "20/20",
-        "label": "seeded bugs solved on hidden tests"
+        "value": "32/32",
+        "label": "hidden-test benchmark solved (Claude Sonnet)"
+      },
+      {
+        "value": "31/32",
+        "label": "same benchmark on the smaller Haiku model"
       },
       {
         "value": "18/20",
-        "label": "buggy file ranked first by the localiser"
-      },
-      {
-        "value": "65",
-        "label": "unit tests in CI"
+        "label": "buggy file ranked first by the localiser (original 20 seeded bugs)"
       }
     ],
     "problem": "Crash-driven 'self-healing' agents reward hiding errors in try/except and can't see silent bugs that return the wrong value.",
     "approach": [
       "Sandboxed workspace, tests read-only, exact unique-match edits.",
-      "Localiser ranks suspects from traceback frames and test imports (buggy file top-1 in 18/20).",
+      "Localiser ranks suspects from traceback frames and test imports (buggy file top-1 in 18 of the original 20 bugs).",
+      "32-task benchmark with hidden tests: misleading tracebacks, several bugs at once, and tasks given only as an issue description.",
       "Oracle replay proves every task is solvable; ablations on localisation and bug reports."
     ],
     "pipeline": [
