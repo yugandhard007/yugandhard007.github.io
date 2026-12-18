@@ -115,19 +115,19 @@
     "subtitle": "When should a documentation assistant search again?",
     "category": "rag",
     "featured": true,
-    "tagline": "I compared an agent that can search again with a single retrieval pass on YOLO, Supervision and LangGraph documentation. Correctness rose from 78% to 91% on the 57 in-scope questions.",
+    "tagline": "An LLM judge gave the agent full credit on 47 of 57 in-scope questions, compared with 36 for one-shot retrieval. Both answered the same questions about YOLO, Supervision and LangGraph.",
     "metrics": [
       {
-        "value": "91% vs 78%",
-        "label": "correct on 57 in-scope questions"
+        "value": "47 / 57",
+        "label": "full credit with the agent"
       },
       {
-        "value": "0.91",
-        "label": "hybrid retrieval hit@6"
+        "value": "36 / 57",
+        "label": "full credit with one retrieval pass"
       },
       {
-        "value": "60",
-        "label": "labelled questions in the full set"
+        "value": "7.5 vs 3.9 s",
+        "label": "median latency across 60 questions"
       }
     ],
     "problem": "One-shot RAG fails on how-to and multi-library questions: one search rarely covers them, and the answer drifts from the docs.",
@@ -135,7 +135,7 @@
       "Cleaned MkDocs and MDX docs at pinned commits; expanded API stubs from library source with Python's ast so class docs are searchable.",
       "Chunked on headings, never inside a code block, with deep links per chunk.",
       "Benchmarked BM25 vs dense vs hybrid (RRF) retrieval, then agent vs one-shot end to end on correctness, grounding, link validity, latency and cost.",
-      "Reported the trade-off honestly: the agent is more correct but slower (7.5 s vs 3.9 s) and uses more tokens."
+      "Counted full, partial and zero-credit answers separately. The agent earned 47, 10 and 0. The baseline earned 36, 17 and 4. Three out-of-scope prompts were evaluated separately."
     ],
     "pipeline": [
       "Docs repos (pinned)",
@@ -161,10 +161,14 @@
     "cover": "",
     "poster": "assets/img/poster-ai-tutor-rag-app.jpg",
     "video_label": "Demo recording of the running system",
-    "limit": "The agent took 7.5 seconds versus 3.9 seconds for one-shot retrieval and used more tokens. The small evaluation covers three documentation sets.",
-    "next_test": "Route straightforward questions through one retrieval pass and benchmark the impact on latency and accuracy.",
-    "short": "On 57 in-scope questions, searching again improved correctness at the cost of slower answers.",
-    "share": "assets/img/share-tutor.png"
+    "limit": "The same model generated and judged answers. Including half credit, the mean rubric scores were 0.912 and 0.781. Retrieval hit@6 of 0.91 measures whether the right page appeared. The grounding comparison is inconclusive because the judge saw truncated sources.",
+    "next_test": "Repeat the grounding test with full sources, independently grade a blinded sample and test routing simple questions to one pass.",
+    "short": "A second search helped earn full credit on 11 more questions. Median response time nearly doubled.",
+    "share": "assets/img/share-tutor.png",
+    "proof": [
+      "See raw grades and rubric scores",
+      "https://github.com/yugandhard007/ai-tutor-rag-app/blob/main/evals/results/answers_anthropic_claude-haiku-5-5.md"
+    ]
   },
   {
     "slug": "agent-guardrails-observability",
@@ -227,27 +231,27 @@
     "subtitle": "How many licence plates slip through a privacy filter?",
     "category": "cv",
     "featured": true,
-    "tagline": "I fine-tuned a YOLOv8n detector and adjusted its confidence threshold to catch more plates. The command-line tool applies a blur scaled to the size of each plate.",
+    "tagline": "Lowering the confidence threshold from 0.42 to 0.10 recovered two more labelled plates on 330 OpenALPR images. It also produced 67 more boxes to review.",
     "metrics": [
       {
-        "value": "0.90",
-        "label": "test mAP@50 (precision 0.93)"
+        "value": "327 / 330",
+        "label": "OpenALPR hits at confidence 0.10"
       },
       {
-        "value": "~0.94",
-        "label": "recall at the recall-first threshold"
+        "value": "3",
+        "label": "labelled plates missed at 0.10"
       },
       {
-        "value": "5.7 ms",
-        "label": "per image, 3.0M params"
+        "value": "26.5 ms",
+        "label": "median CPU inference per image"
       }
     ],
     "problem": "Street-level imagery must not expose plates. Off-the-shelf detectors miss small and angled plates, and a single miss is a privacy failure.",
     "approach": [
-      "Audited the data first: removed 1,197 unlabelled images and 288 orphan labels that would teach plates as background.",
-      "Fine-tuned YOLOv8n on 22k images at 640 px; reported validation mAP@50 0.83 as the conservative number.",
-      "Picked the operating threshold (0.10) for recall, because a missed plate is a privacy leak.",
-      "Blur strength scaled to plate size so small plates stay unreadable."
+      "Audited training labels and fine-tuned YOLOv8n on 22,462 matched images.",
+      "Measured overlap with the labelled plate at IoU ≥ 0.50 on 108 EU and 222 US images. At 0.42, 325 matched and 26 extra boxes remained. At 0.10, 327 matched and 93 extra boxes remained.",
+      "Timed CPU inference on an ARM64 Mac with a 640 px image setting, batch one, excluding preprocessing and output. The demo replays saved model outputs.",
+      "Scaled blur to the size of the plate. The CLI separates images with no detections and creates a review list for all frames."
     ],
     "pipeline": [
       "Image / video",
@@ -270,10 +274,14 @@
     "cover": "assets/img/plate-hero.jpg",
     "poster": "assets/img/poster-license-plate-privacy-blurring.jpg",
     "video_label": "Demo recording of the running system",
-    "limit": "At confidence 0.10, recall is approximately 94%. Lower thresholds can blur unrelated regions. Clear, close-up shots in the separate OpenALPR set are easier than many street scenes.",
-    "next_test": "Measure misses by plate size, glare and viewing angle, then review false positives at each threshold.",
-    "short": "A lower detection threshold catches more plates. It also risks blurring unrelated details.",
-    "share": "assets/img/share-vision.png"
+    "limit": "OpenALPR labels one plate per photo. Another box could contain an unlabelled plate, so precision is unknown. The original validation split scored 0.83 mAP@50, against 0.90 on the easier test set. These are separate from the 330-image replay.",
+    "next_test": "Label every plate on a second sample, then measure precision, distant-plate misses and residual legibility by lighting condition.",
+    "short": "Two fewer misses, 67 extra boxes. See why the operating threshold matters.",
+    "share": "assets/img/share-vision.png",
+    "proof": [
+      "Reproduce the threshold comparison",
+      "https://github.com/yugandhard007/license-plate-privacy-blurring/blob/main/src/threshold_audit.py"
+    ]
   },
   {
     "slug": "finance-research-agent",
@@ -588,24 +596,24 @@
     "subtitle": "Would a support agent refund a nonexistent order?",
     "category": "evals",
     "featured": true,
-    "tagline": "Four unsafe refund calls surfaced in a 24-case support benchmark. After I added order and return-window checks, the tool-use pass rate rose from 75% to 100%.",
+    "tagline": "A scripted support agent tried to refund an order that didn’t exist. After I fixed the tool checks, only 13 of 24 cases passed every check. The model judge gave 54.2% a passing grade against an 80% requirement, so the release stayed blocked.",
     "metrics": [
       {
         "value": "4",
-        "label": "unsafe refund calls caught in v1"
+        "label": "invalid refund calls caught in v1"
       },
       {
-        "value": "75% → 100%",
-        "label": "tool-use pass rate across 24 cases"
+        "value": "24 / 24",
+        "label": "tool checks passed after the fix"
       },
       {
-        "value": "0.53",
-        "label": "Cohen’s kappa for judge vs human labels"
+        "value": "13 / 24",
+        "label": "cases passed every check in v2"
       }
     ],
     "problem": "A support agent could call the refund tool without confirming that the order existed, had arrived or was still eligible. A polite reply could hide an unsafe action.",
     "approach": [
-      "Deterministic scorers first: contains, regex, JSON, tool-call assertions and latency, exact and free.",
+      "Replayed two scripted support agents on the same inputs. Tool checks went from 18/24 to 24/24. A separate offline command demonstrates a failing exit code for the unsafe candidate.",
       "Rubric LLM judge, calibrated against human labels (TPR, TNR, Cohen's kappa) with a bias-corrected pass rate.",
       "Paired bootstrap and McNemar tests for A/B, plus a sample-size planner.",
       "Real run with a Claude judge found the judge too strict (TPR 0.62, TNR 1.00) and showed an overall gain was not significant (p = 0.25) while the tool-use gain was."
@@ -634,8 +642,12 @@
     "video_label": "Demo recording of the running system",
     "limit": "This is a small simulated store. The paired tool-use comparison had p = 0.031. The judge-quality change was inconclusive (p = 0.250). Calibration used the same 24 labels.",
     "next_test": "Give the judge the complete policy and repeat calibration on a separate labelled set.",
-    "short": "Four unsafe refund calls exposed a gap in the support agent’s order checks.",
-    "share": "assets/img/share-evals.png"
+    "short": "The fix passed every tool check. The answer quality score still blocked release.",
+    "share": "assets/img/share-evals.png",
+    "proof": [
+      "Inspect the blocked release report",
+      "https://github.com/yugandhard007/llm-evals-toolkit/blob/main/docs/example-run/v2-report.md"
+    ]
   },
   {
     "slug": "code-generation-agent",
@@ -841,26 +853,27 @@
     "subtitle": "RL environment for text-to-SQL agents (OpenEnv)",
     "category": "agents",
     "featured": false,
-    "tagline": "An OpenEnv environment grades SQLite answers to business questions. Each attempt returns feedback so an agent can revise its query. The environment inspired the separate Sales Report Auditor product.",
+    "tagline": "Three incorrect answers used to earn full credit. The grader now checks every requested value, including amounts, against an independent calculation. This OpenEnv project inspired my separate Sales Report Auditor skill.",
     "metrics": [
       {
         "value": "3",
-        "label": "built-in customer and order exercises"
+        "label": "false positives repaired"
       },
       {
-        "value": "5",
-        "label": "attempts per question by default"
+        "value": "600",
+        "label": "control and corrupted answers checked"
       },
       {
-        "value": "SQLite",
-        "label": "execution and result grading"
+        "value": "100",
+        "label": "seeded SQLite fixtures"
       }
     ],
-    "problem": "Most text-to-SQL benchmarks score one shot; analysts iterate.",
+    "problem": "The old grader accepted blank emails, zero spending for the top five customers, and zero revenue for the correct month. A provider failure could also substitute a known correct query.",
     "approach": [
-      "OpenEnv-compatible API.",
-      "Partial credit and penalties for syntax errors and destructive statements.",
-      "FastAPI + Docker."
+      "Reproduced all three failures and kept the correct answers as controls. Each wrong answer now scores 0.1 instead of 1.0.",
+      "Recomputed reference values in Python, matched complete rows including duplicates, checked ordering and defined how ties are broken.",
+      "Removed answer substitution on provider errors. The benchmark now fails explicitly.",
+      "Tested 300 valid and 300 intentionally corrupted answers on 100 seeded fixture variations. GitHub Actions runs the suite on Python 3.10 and 3.12."
     ],
     "pipeline": [
       "Question + schema",
@@ -881,9 +894,13 @@
     "deck": "assets/decks/sql-query-env.pdf",
     "cover": "",
     "poster": "assets/img/poster-sql-query-env.jpg",
-    "video_label": "Demo recording of the running system",
-    "limit": "The repository provides an evaluation environment. The separate Agensi skill uses feedback to revise queries and does not train a model.",
-    "next_test": "Compare first-attempt and final accuracy on unfamiliar schemas and track which feedback actually helps."
+    "video_label": "Earlier recording of the query loop. The new grader checks all values and uses revised partial rewards.",
+    "limit": "The tests measure the grader on one schema. They do not establish model accuracy or validate the separate commercial reporting skill.",
+    "next_test": "Compare first-attempt and final accuracy on unfamiliar schemas and track which feedback actually helps.",
+    "proof": [
+      "Read the seeded regression tests",
+      "https://github.com/yugandhard007/sql-query-env/blob/main/tests/test_validation.py"
+    ]
   },
   {
     "slug": "vehicle-counting",

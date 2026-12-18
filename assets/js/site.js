@@ -36,6 +36,63 @@
     t.style.setProperty("--my", e.clientY - r.top + "px");
   }, { passive: true });
 
+  const detector = $("#vision-demo");
+  if (detector) {
+    const {examples, curve, n} = JSON.parse($("#threshold-data").textContent);
+    const range = $("#cutoff");
+    const sceneButtons = $$("[data-scene]", detector);
+    const presets = $$("[data-level]", detector);
+    const scene = $(".scene", detector);
+    let frame = 3;
+    const draw = () => {
+      const level = Number(range.value);
+      const [,hits,extra] = curve.find(row => row[0] === level);
+      const confidence = (level / 100).toFixed(2);
+      range.setAttribute("aria-valuetext", confidence);
+      range.style.setProperty("--progress", (level-5)/0.95+"%");
+      $("#threshold").textContent = confidence;
+      $("#hits").textContent = hits;
+      $("#misses").textContent = n - hits;
+      $("#extras").textContent = extra;
+      presets.forEach(b => b.setAttribute("aria-pressed",String(Number(b.dataset.level) === level)));
+      const image = $("img",scene);
+      image.style.top = (-100*frame)+"%";
+      image.style.setProperty("--scene-center", (frame*25+12.5)+"%");
+      const regions = $("#regions");
+      regions.replaceChildren();
+      let found = 0;
+      for (const [x,y,right,bottom,score] of examples[frame]) {
+        const pass = score >= level/100;
+        if(pass) found++;
+        const box = document.createElement("span");
+        box.className = pass ? "region kept" : "region excluded";
+        Object.assign(box.style, {left:x/8+"%", top:y/4+"%", width:(right-x)/8+"%",height:(bottom-y)/4+"%"});
+        const tag = document.createElement("span");
+        tag.textContent = (pass ? "" : "Below ") + score.toFixed(3);
+        box.append(tag);
+        regions.append(box);
+      }
+      const name = sceneButtons.find(b => Number(b.dataset.scene) === frame).textContent;
+      sceneButtons.forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.scene)===frame)));
+      const result = name+" · "+found+(found===1?" box":" boxes");
+      $("#scene-label").textContent = result;
+      scene.setAttribute("aria-label", result+" selected for blur from "+examples[frame].length+" predictions");
+      let note;
+      if (!found) note = "No blur would apply here. Hold this image for review.";
+      else if(frame===3 && found===1) note = "The nearer plate is covered. The distant plate is missed.";
+      else if(frame===2 && found===2) note = "A second box covers the bumper. Try 0.42 to remove it.";
+      else if(frame===2) note = "Try 0.10 to see the detector pick up a shadow.";
+      else if(level===10) note = "Two fewer misses than at 0.42, with 67 more boxes to review.";
+      else if(frame===3) note = "Try 0.70 to see the distant plate slip through.";
+      else note = "Raise the threshold above the box score to see a miss.";
+      $("#advice").textContent = note;
+    };
+    range.addEventListener("input", draw);
+    sceneButtons.forEach(b=>b.addEventListener("click",()=>{frame=Number(b.dataset.scene);draw();}));
+    presets.forEach(b=>b.addEventListener("click",()=>{range.value=b.dataset.level;draw();}));
+    draw();
+  }
+
   // Static results from the November export, with the two verified totals.
   const scopes = $$("[data-scope]");
   scopes.forEach(b => b.addEventListener("click", () => {

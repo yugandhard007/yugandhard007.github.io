@@ -312,7 +312,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .visual strong{font-size:30px;letter-spacing:-.04em}
 .matrix{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;width:65%}
 .matrix i{border-radius:3px;aspect-ratio:1;background:var(--cyan)}
-.matrix i:nth-last-child(-n+6){background:var(--violet)}
+.matrix i:nth-last-child(-n+11){background:var(--violet)}
 .ai-tutor-rag{background:linear-gradient(125deg,#202038,#1c1c29)}
 .compare{width:85%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px 10px}
 .compare i{display:block;height:18px;width:var(--score);border-radius:3px;background:var(--violet)}
@@ -374,3 +374,63 @@ summary>span b{margin-left:6px}
 .tile::before{pointer-events:none}
 @media(max-width:980px){.cs-side{position:static}}
 @media(max-width:800px){.hero-grid,.product,.stories,.cs-metrics{grid-template-columns:minmax(0,1fr)}}
+
+/* Plate detection replay */
+.hero{padding:44px 0 28px}
+.hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%}
+.hero h1{font-size:clamp(40px,4.35vw,60px)}
+.detector{border-radius:20px;border:1px solid #354758;padding:18px 20px;background:linear-gradient(145deg,#13202e,#0e131c 64%);min-width:0;box-shadow:0 20px 60px #02081366;scroll-margin-top:84px}
+.lens-title,.dial,.presets,.replay-info,.scene-controls{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.detector button{font:inherit;border:none;color:#bccddd;cursor:pointer;background:none;padding:0;border-radius:6px}
+.lens-title{margin-bottom:12px}
+.lens-title strong{font-size:18px;letter-spacing:-.03em}
+.lens-title span,.sample-caption,.dial output,.region span,#scene-label{font:500 12px/1.4 var(--mono);color:var(--cyan)}
+.scene{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:2;background:#0b1018;border-radius:11px}
+.scene img{position:absolute;left:0;top:-300%;width:200%;height:400%;max-width:none;pointer-events:none}
+.scene,#regions{transform:translateZ(0)}
+#regions{position:absolute;inset:0}
+.region{position:absolute;outline:2px solid #4efbd0;box-shadow:0 0 0 3px #05191a88;border-radius:2px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:#26f6c52e}
+.region.excluded{outline:2px dashed #ffbe62;backdrop-filter:none;-webkit-backdrop-filter:none;background:#ffbb4822}
+.region span{position:absolute;left:-2px;bottom:calc(100% + 3px);padding:1px 4px;font-size:11px;color:#001915;background:#68f9da;font-weight:bold;border-radius:3px;white-space:nowrap}
+.region.excluded span{background:#ffcb81;left:50%;transform:translateX(-50%)}
+#scene-label{position:absolute;bottom:10px;left:11px;padding:4px 8px;background:#09131ff0;color:#fff;border-radius:5px;font-size:11px}
+.scene-controls{margin:9px 0 13px;font-size:13px}
+.scene-controls button{flex:1 1 auto;padding:7px 1px;border:1px solid #ffffff20}
+.scene-controls button[aria-pressed=true]{background:#163634;border-color:#48a799;color:#92f7e2}
+.dial{font-size:14px;font-weight:600}
+.dial output{font-size:17px}
+#cutoff{display:block;width:100%;height:26px;cursor:pointer;margin:0;accent-color:var(--cyan);appearance:none;background:transparent}
+#cutoff::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(to right,var(--cyan) var(--progress,39%),#39475a var(--progress,39%))}
+#cutoff::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:var(--cyan);border:2px solid #113438;margin-top:-6px;box-shadow:0 0 0 3px #74f6cc21}
+#cutoff::-moz-range-track{height:5px;background:#39475a}
+.presets{font-size:12px}
+.presets button{padding:4px 0}
+.detector button:hover,.presets [aria-pressed=true],.replay-info a,.replay-info summary:hover{color:var(--cyan)}
+.sample-caption{color:#afbdd0;font-size:11px;margin:12px 0 6px;border-top:1px solid var(--line-2);padding-top:12px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);font-size:12px;color:#bec8d9}
+.scores b{display:block;font-size:25px;line-height:1.25;color:var(--cyan);font-variant-numeric:tabular-nums}
+.scores div:nth-child(2) b{color:#ffc381}
+.scores div:last-child b{color:#e1e7f9}
+#advice,.replay-info{font-size:13px;line-height:1.45}
+#advice{color:#e3e9ef;margin:11px 0 9px}
+.replay-info{flex-wrap:wrap;align-items:baseline;color:#bac5d5}
+.replay-info summary{cursor:pointer}
+.replay-info details[open]{width:100%}
+.replay-info p{margin:.7em 0}
+.experiment{margin-top:21px;padding:18px}
+.experiment .lab{border:0;padding:0;margin:0}
+.experiment .switch{margin-top:10px}
+.experiment #amount{font-size:30px;margin:12px 0 6px}
+.experiment #meaning{font-size:14px;margin:10px 0 0;min-height:0}
+.experiment .total-bar{height:9px}
+.product{align-items:start}
+.product .caption{margin-top:12px}
+@media(max-width:980px){.hero-grid{gap:24px}.detector{padding:14px}.presets{font-size:11px}}
+@media(max-width:800px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero{padding:32px 0 0}}
+@media(max-width:480px){.hero h1{font-size:clamp(34px,8.75vw,40px)}.detector{padding:12px}.sample-caption{font-size:10px}.scene-controls,.scores{font-size:12px}.presets{font-size:11px}.region span{font-size:9px}.scene-controls button{padding:8px 0}}
+@media(max-width:365px){.presets,.sample-caption{font-size:10px}.scene-controls{font-size:11px}.scores{font-size:11px}}
+/* Keep the montage frame outside the preview without shifting the boxes. */
+.scene img,.scene #regions{transform:scale(1.047);transform-origin:50% 50%}
+.scene img{transform-origin:25% var(--scene-center,87.5%)}
+.detector{scroll-margin-top:90px}
+@media(max-width:480px){.lens-title strong{font-size:15px}.lens-title span{font-size:10px}.presets button{min-height:36px}}

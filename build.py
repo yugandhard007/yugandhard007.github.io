@@ -56,7 +56,7 @@ def head(title, desc, root, url, image=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{root}assets/css/site.css">
+<link rel="stylesheet" href="{root}assets/css/site.css?v=plate2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -84,7 +84,7 @@ def search_index(root):
     items = [{"t": p["title"], "d": p["subtitle"], "k": CATS[p["category"]], "u": f"{root}projects/{p['slug']}.html"} for p in PROJECTS]
     items += [
         {"t": "Sales Report Auditor for CSV and SQL", "d": "Reconciliation, refunds, Agensi, reporting, product demo", "k": "Product", "u": f"{root}#product"},
-        {"t": "Résumé", "d": "Resume, CV and work history", "k": "PDF", "u": root+SITE["resume"], "x": 1},
+        {"t": "Interactive plate demo", "d": "YOLO detection, privacy and thresholds", "k": "Demo", "u": f"{root}#vision-demo"},
         {"t": "Experience", "d": "Roles and education", "k": "Section", "u": f"{root}#experience"},
         {"t": "How I build", "d": "Evals, guardrails, deterministic maths", "k": "Section", "u": f"{root}#approach"},
         {"t": "Contact", "d": SITE["email"], "k": "Section", "u": f"{root}#contact"},
@@ -112,7 +112,7 @@ def footer(root):
   <span><a href="{e(SITE['github'])}">GitHub</a> · <a href="{e(SITE['linkedin'])}">LinkedIn</a> · <a href="mailto:{e(SITE['email'])}">Email</a></span>
 </div></footer>
 {search_index(root)}
-<script src="{root}assets/js/site.js" defer></script>
+<script src="{root}assets/js/site.js?v=plate2" defer></script>
 </body></html>
 """
 
@@ -146,9 +146,9 @@ def project_card(p, root):
 def showcase(p):
     key = p['slug']
     if key == 'llm-evals-toolkit':
-        art = '<div class="matrix" aria-hidden="true">' + '<i></i>'*24 + '</div><strong>75% → 100%</strong><span>Tool-use pass rate · 24 cases</span>'
+        art = '<div class="matrix" aria-hidden="true">' + '<i></i>'*24 + '</div><strong>13 / 24</strong><span>Cases passing every check</span>'
     elif key == 'ai-tutor-rag':
-        art = '<div class="compare"><span>One pass</span><i style="--score:78%"></i><b>78%</b><span>Agent</span><i style="--score:91%"></i><b>91%</b></div><span>Answer accuracy · 57 questions</span>'
+        art = '<div class="compare"><span>One pass</span><i style="--score:63.16%"></i><b>36/57</b><span>Agent</span><i style="--score:82.46%"></i><b>47/57</b></div><span>Full credit · LLM judge</span>'
     else:
         art = f'<img loading="lazy" src="{p["poster"]}" alt="Recorded comparison of a vehicle before and after plate blurring">'
     return f"""<article class="tile spotlight"><a href="projects/{key}.html" class="visual {key}" tabindex="-1" aria-hidden="true">{art}</a>
@@ -161,6 +161,7 @@ def showcase(p):
 
 def build_index():
     s = SITE
+    vision = json.loads((ROOT / "data/thresholds.json").read_text())
     counts = {c: sum(p["category"] == c for p in REST) for c in CATS}
     cats = {"all":"All", **CATS}
     filt = "".join(f'<button type="button" class="filter" data-cat="{c}" aria-pressed="{str(c=="all").lower()}">{e(label)} <span class="count">{len(REST) if c=="all" else counts[c]}</span></button>' for c,label in cats.items() if c=="all" or counts[c])
@@ -175,29 +176,59 @@ def build_index():
 <h1>{e(s['headline'])}</h1>
 <p class="lede">{e(s['intro'])}</p>
 <div class="cta-row"><a class="btn btn-primary" href="#work">Selected work {ICON['arrow']}</a>
-<a class="btn" href="{s['resume']}" target="_blank" rel="noopener">View résumé {ICON['ext']}</a></div></div>
-<div class="experiment">
-<div class="lab"><span>Sales Report Auditor</span><span>Nov 2011</span></div>
-<h2>What changes when you require a customer ID?</h2>
-<div class="switch" role="group" aria-label="Sales included"><button type="button" data-scope="all" aria-pressed="true">All sales</button><button type="button" data-scope="id" aria-pressed="false">With ID only</button></div>
-<div aria-live="polite" aria-atomic="true"><strong id="amount">£1,461,756.25</strong>
-<div class="total-bar" aria-hidden="true"><i></i><i></i></div>
-<p id="meaning">84,445 eligible lines. The amber segment covers sales without a customer ID.</p></div>
-<div class="lab"><span>UCI Online Retail</span><a href="#product">See the audit →</a></div></div>
+<a class="btn" href="#contact">Get in touch {ICON["mail"]}</a></div></div>
+<article id="vision-demo" class="detector" aria-label="Interactive licence plate detection demo">
+  <div class="lens-title"><strong>Licence plate privacy</strong><span>YOLOv8n · Replay</span></div>
+  <div class="scene" role="img" aria-label="Two vehicles with plate detection boxes">
+    <img src="assets/img/plate-scenes.jpg" width="1600" height="1600" fetchpriority="high" alt="Vehicle samples for licence plate detection">
+    <div id="regions"></div>
+    <span id="scene-label">Traffic · 2 boxes</span>
+  </div>
+  <div class="scene-controls" role="group" aria-label="Example scene">
+    <button data-scene="3" aria-pressed="true">Traffic</button>
+    <button data-scene="2" aria-pressed="false">Shadow</button>
+    <button data-scene="1" aria-pressed="false">Angle</button>
+    <button data-scene="0" aria-pressed="false">Close-up</button>
+  </div>
+  <div class="dial"><label for="cutoff">Confidence threshold</label><output id="threshold" for="cutoff">0.42</output></div>
+  <input type="range" id="cutoff" min="5" max="100" step="1" value="42" aria-describedby="advice">
+  <div class="presets"><button data-level="10">0.10 · More coverage</button><button data-level="42">0.42 · Balanced</button><button data-level="70">0.70 · Strict</button></div>
+  <div class="sample-caption">Separate benchmark · 330 OpenALPR images</div>
+  <div class="scores" aria-live="polite" aria-atomic="true">
+    <div><b id="hits">325</b>Found</div><div><b id="misses">5</b>Missed</div><div><b id="extras">26</b>Extra boxes</div>
+  </div>
+  <p id="advice">Try 0.70 to see the distant plate slip through.</p>
+  <div class="replay-info"><details><summary>How it works</summary>
+    <p>Move the slider to filter saved detections on four example photos. Mint boxes show where the blur would apply. Amber outlines mark predictions below the threshold. The blur is illustrative.</p>
+    <p>The counters use a separate run on 330 EU and US photos. One plate per image is labelled. A hit needs at least 50% intersection over union with that label. Extra boxes can cover unlabelled plates, so they cannot measure false positives.</p>
+    <p>The model ran offline on an ARM64 Mac CPU. Nothing is uploaded. <a href="data/thresholds.json">Download recorded results</a></p>
+  </details><a href="projects/license-plate-blurring.html">Case study ↗</a></div>
+  <noscript><p>The recorded benchmark at 0.42 is shown. Enable JavaScript to change the threshold.</p></noscript>
+  <script type="application/json" id="threshold-data">{json.dumps(vision, separators=(',', ':'))}</script>
+</article>
+
 </div></section>
 <section class="section" id="work"><div class="wrap">
 <div class="sec-head"><h2>Selected work</h2><a class="jump" href="#projects">Browse {len(REST)} more projects ↓</a></div>
 <div class="stories">{feats}</div></div></section>
 <section class="section" id="product"><div class="wrap"><div class="tile product">
 <div><small>Live on Agensi · Developer tool</small><h2>Sales Report Auditor<br>for CSV and SQL</h2>
-<p>Why did two November sales reports differ by £329,348.51? A filter excluded 18,861 invoice lines without customer IDs. That explains 22.53% of net sales in this public dataset.</p>
+<p>Why did two sales reports differ by £329,348.51? A customer ID filter excluded 18,861 invoice lines. Toggle the filter to compare November 2011 totals from UCI Online Retail.</p>
 <p>Ask your agent to check the totals, show its SQL and export a report. File analysis runs locally with Python 3.11+ and SQLite 3.37+.</p>
 <div class="cta-row"><a class="btn btn-primary" href="{s['product_url']}">View on Agensi {ICON['ext']}</a>
 <a class="btn" href="assets/sales-audit-report.pdf">Sample PDF {ICON['ext']}</a></div>
+<div class="experiment">
+<div class="lab"><span>Sales Report Auditor</span><span>Nov 2011</span></div>
+
+<div class="switch" role="group" aria-label="Sales included"><button type="button" data-scope="all" aria-pressed="true">All sales</button><button type="button" data-scope="id" aria-pressed="false">With ID only</button></div>
+<div aria-live="polite" aria-atomic="true"><strong id="amount">£1,461,756.25</strong>
+<div class="total-bar" aria-hidden="true"><i></i><i></i></div>
+<p id="meaning">84,445 eligible lines. The amber segment covers sales without a customer ID.</p></div>
+</div>
 </div><div><video controls preload="none" playsinline poster="assets/img/sales-report-auditor.png" src="assets/video/sales-report-auditor.mp4" aria-label="Sales audit walkthrough with on-screen text"></video>
 <div class="caption">43-second walkthrough · <a href="projects/sql-query-env.html">Original OpenEnv project ↗</a></div>
 <div class="caption">Adapted from <a href="https://doi.org/10.24432/C5BW33">D. Chen, Online Retail (2015)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></div></div></section>
-<section class="section" id="experience"><div class="wrap"><div class="sec-head"><h2>Experience &amp; education</h2><a class="jump" href="{s['resume']}">Résumé PDF ↗</a></div><div class="timeline">{exps}</div></div></section>
+<section class="section" id="experience"><div class="wrap"><div class="sec-head"><h2>Experience &amp; education</h2></div><div class="timeline">{exps}</div></div></section>
 <section class="section" id="projects"><div class="wrap">
 <details class="library"><summary><span>More projects <b>{len(REST)}</b></span></summary>
 <div class="filters" role="group" aria-label="Filter projects">{filt}</div>
@@ -240,6 +271,11 @@ def build_project(p, i):
     extra = ""
     if p.get("extra_repo"):
         extra = f'<a class="btn" href="{e(p["extra_repo"])}">{ICON["gh"]} Blood cell detection</a>'
+    if p["slug"] == "license-plate-blurring":
+        extra = '<a class="btn" href="../#vision-demo">Try the threshold demo</a>'
+    if p.get("proof"):
+        label, link = p["proof"]
+        evidence += f'<div class="tile"><h2>Verify the result</h2><a class="jump" href="{e(link)}">{e(label)} ↗</a></div>'
     if p["slug"] == "sql-query-env":
         extra = '<a class="btn" href="../#product">Sales Report Auditor ↗</a>'
     if p.get("video"):
@@ -253,9 +289,9 @@ def build_project(p, i):
     img = "".join(f'<figure class="tile media-tile figure reveal"><div class="paper"><img src="{root}{e(p[k])}" alt="{e(p["title"])}: evaluation chart" loading="lazy"></div><figcaption class="cap">From the repository\'s evaluation</figcaption></figure>' for k in ("image", "image2") if p.get(k))
     if p.get("deck", "").endswith(".pdf"):
         u = deck_url(p, root)
-        demo += f'<div class="tile media-tile reveal"><object class="deck-embed" data="{e(u)}#view=FitH" type="application/pdf" aria-label="Pitch deck"><a href="{e(u)}">Open the pitch deck (PDF)</a></object><div class="cap">Pitch deck · <a href="{e(u)}" target="_blank" rel="noopener">open full screen</a></div></div>'
+        demo += f'<div class="tile media-tile reveal"><object class="deck-embed" data="{e(u)}#view=FitH" type="application/pdf" aria-label="Project slides"><a href="{e(u)}">Open the pitch deck (PDF)</a></object><div class="cap">Project slides · <a href="{e(u)}" target="_blank" rel="noopener">open full screen</a></div></div>'
     stack = "".join(f'<span class="chip sm">{e(t)}</span>' for t in p["stack"])
-    deck = f'<a class="btn" href="{e(deck_url(p, root))}" target="_blank" rel="noopener">{ICON["deck"]} Pitch deck</a>' if p.get("deck") else ""
+    deck = f'<a class="btn" href="{e(deck_url(p, root))}" target="_blank" rel="noopener">{ICON["deck"]} Project slides</a>' if p.get("deck") else ""
     desc = p["tagline"] or p["subtitle"]
     out = head(f"{p['title']} · {SITE['name']}", desc, root, f"{SITE['site_url']}projects/{p['slug']}.html", p.get("share") or p.get("cover") or p.get("image", "")) + nav(root) + f"""
 <main id="main"><div class="wrap">
@@ -276,7 +312,7 @@ def build_project(p, i):
     <div class="tile"><h3>Stack</h3><div class="tags">{stack}</div></div>
     <div class="tile"><h3>Links</h3><div class="links-col">
       {'' if p.get('hide_repo') else f'<a href="{e(p["repo"])}" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">{ICON["gh"]} Repository</span>{ICON["ext"]}</a>'}
-      {('<a href="' + e(deck_url(p, root)) + '" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">' + ICON['deck'] + ' Pitch deck</span>' + ICON['ext'] + '</a>') if p.get('deck') else ''}
+      {('<a href="' + e(deck_url(p, root)) + '" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">' + ICON['deck'] + ' Project slides</span>' + ICON['ext'] + '</a>') if p.get('deck') else ''}
       <a href="mailto:{e(SITE['email'])}?subject={e('About ' + p['title'])}"><span style="display:flex;gap:10px;align-items:center">{ICON['mail']} Ask me about it</span></a>
     </div></div>
   </aside>
