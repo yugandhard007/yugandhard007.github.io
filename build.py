@@ -69,9 +69,10 @@ def nav(root):
     return f"""<header class="nav"><div class="wrap">
   <a class="logo" href="{home}" aria-label="Home"><span class="logo-mark">{e(SITE['initials'])}</span><span>{e(SITE['name'])}</span></a>
   <nav class="nav-links" aria-label="Main">
-    <a href="{root}#work">Work</a><a href="{root}#projects">All projects</a><a href="{root}#approach">How I work</a><a href="{root}#experience">Experience</a><a href="{root}#contact">Contact</a>
+    <a href="{root}#work">Work</a><a href="{root}#product">Product</a><a href="{root}#experience">Experience</a><a href="{root}#projects">Projects</a><a href="{root}#contact">Contact</a>
   </nav>
   <div style="display:flex;gap:8px;align-items:center">
+    <a class="mail-short" href="mailto:{e(SITE['email'])}" aria-label="Email Yugandhar">{ICON["mail"]}</a>
     <button class="kbd-btn" data-cmdk aria-label="Search projects">{ICON['search']}<span>Search</span><kbd>⌘K</kbd></button>
     <button class="kbd-btn menu-btn" aria-label="Menu" aria-expanded="false">{ICON['menu']}</button>
   </div>
@@ -82,6 +83,8 @@ def nav(root):
 def search_index(root):
     items = [{"t": p["title"], "d": p["subtitle"], "k": CATS[p["category"]], "u": f"{root}projects/{p['slug']}.html"} for p in PROJECTS]
     items += [
+        {"t": "Sales Report Auditor for CSV and SQL", "d": "Reconciliation, refunds, Agensi, reporting, product demo", "k": "Product", "u": f"{root}#product"},
+        {"t": "Résumé", "d": "Resume, CV and work history", "k": "PDF", "u": root+SITE["resume"], "x": 1},
         {"t": "Experience", "d": "Roles and education", "k": "Section", "u": f"{root}#experience"},
         {"t": "How I build", "d": "Evals, guardrails, deterministic maths", "k": "Section", "u": f"{root}#approach"},
         {"t": "Contact", "d": SITE["email"], "k": "Section", "u": f"{root}#contact"},
@@ -90,7 +93,7 @@ def search_index(root):
         {"t": "LinkedIn", "d": SITE["linkedin"], "k": "Link", "u": SITE["linkedin"], "x": 1},
     ]
     for it, p in zip(items, PROJECTS):  # make stack terms searchable
-        it["d"] = p["subtitle"] + " · " + ", ".join(p["stack"][:5])
+        it["d"] = p["subtitle"] + " · " + ", ".join(p["stack"])
     items = [{k: e(v) if isinstance(v, str) and k != "u" else v for k, v in it.items()} for it in items]
     blob = json.dumps(items).replace("</", "<\\/")
     return f"""<div class="cmdk-back"></div>
@@ -105,7 +108,7 @@ def search_index(root):
 
 def footer(root):
     return f"""<footer><div class="wrap">
-  <span>© 2026 {e(SITE['name'])}. Built by hand: HTML, CSS and a little JavaScript.</span>
+  <span>© 2026 {e(SITE['name'])}. AI/ML Engineer</span>
   <span><a href="{e(SITE['github'])}">GitHub</a> · <a href="{e(SITE['linkedin'])}">LinkedIn</a> · <a href="mailto:{e(SITE['email'])}">Email</a></span>
 </div></footer>
 {search_index(root)}
@@ -114,37 +117,9 @@ def footer(root):
 """
 
 
-def cover(p):
-    steps = p.get("pipeline") or []
-    if not steps:
-        return f'<div class="cover"><div class="cover-flow"><span class="node">{e(p["title"])}</span></div></div>'
-    parts = []
-    for i, s in enumerate(steps[:6]):
-        if i:
-            parts.append('<span class="edge">→</span>')
-        parts.append(f'<span class="node">{e(s)}</span>')
-    return f'<div class="cover" aria-hidden="true"><div class="cover-flow">{"".join(parts)}</div></div>'
-
-
-def media(p, root, cls=""):
-    if p.get("video"):
-        pst = p.get("poster") or p.get("cover")
-        poster = f' poster="{root}{e(pst)}"' if pst else ""
-        return f'<video src="{root}{e(p["video"])}"{poster} muted loop playsinline preload="none" data-hover aria-label="{e(p["title"])} demo"></video>'
-    if p.get("cover"):
-        return f'<img src="{root}{e(p["cover"])}" alt="{e(p["title"])}" loading="lazy" decoding="async">'
-    return cover(p)
-
-
 def metric_html(m, cls="metric"):
     frm = f'<div class="f">was <b>{e(m["from"])}</b></div>' if m.get("from") else ""
     return f'<div class="{cls}"><div class="v">{e(m["value"])}</div><div class="l">{e(m["label"])}</div>{frm}</div>'
-
-
-def first_sentence(t):
-    t = (t or "").strip()
-    i = t.find(". ")
-    return t if i < 0 else t[: i + 1]
 
 
 def deck_url(p, root):
@@ -154,28 +129,6 @@ def deck_url(p, root):
 
 def deck_btn(p, root):
     return f'<a class="link-btn" href="{e(deck_url(p, root))}" target="_blank" rel="noopener">{ICON["deck"]} Deck</a>' if p.get("deck") else ""
-
-
-def featured_card(p, i, root):
-    wide = " wide" if i == 0 else ""
-    tags = "".join(f'<span class="chip sm">{e(t)}</span>' for t in p["stack"][:6])
-    metrics = "".join(metric_html(m) for m in p["metrics"][:3])
-    play = f'<span class="chip sm play">{ICON["play"]}&nbsp;hover to play</span>' if p.get("video") else ""
-    return f"""<article class="tile feat{wide} reveal">
-  <a class="feat-media" href="{root}projects/{p['slug']}.html" tabindex="-1" aria-hidden="true">{media(p, root)}<span class="num">0{i+1} · {e(CATS[p['category']])}</span>{play}</a>
-  <div class="feat-body">
-    <h3><a href="{root}projects/{p['slug']}.html">{e(p['title'])}</a></h3>
-    <p class="sub">{e(p['subtitle'])}</p>
-    {('<p class="prob"><b>Problem.</b> ' + e(first_sentence(p['problem'])) + '</p>') if p.get('problem') else ''}
-    <div class="metrics">{metrics}</div>
-    <div class="tags">{tags}</div>
-    <div class="card-foot">
-      <a class="link-btn pri" href="{root}projects/{p['slug']}.html">Case study {ICON['arrow']}</a>
-      <a class="link-btn" href="{e(p['repo'])}" target="_blank" rel="noopener">{ICON['gh']} Code</a>
-      {deck_btn(p, root)}
-    </div>
-  </div>
-</article>"""
 
 
 def project_card(p, root):
@@ -190,116 +143,71 @@ def project_card(p, root):
 </a>"""
 
 
-def hero_demo():
-    p = BY_SLUG.get(SITE.get("hero_demo", "")) or next((p for p in FEATURED if p.get("video")), None)
-    if not p or not p.get("video"):
-        return ""
-    pst = p.get("poster") or p.get("cover")
-    poster = f' poster="{e(pst)}"' if pst else ""
-    return f"""<a class="term hero-demo reveal" href="projects/{p['slug']}.html"><div class="term-bar"><i></i><i></i><i></i><span>live demo · {e(p['title'])}</span><span class="demo-go">case study →</span></div>
-    <video src="{e(p['video'])}"{poster} autoplay muted loop playsinline></video></a>"""
-
-
-def hire_strip():
-    h = SITE.get("hire")
-    if not h:
-        return ""
-    items = "".join(f"<li>{e(x)}</li>" for x in h["items"])
-    cal = f'<a class="btn" href="{e(SITE["calendar"])}" target="_blank" rel="noopener">{ICON["cal"]} Book a call</a>' if SITE.get("calendar") else ""
-    return f"""<div class="tile hire reveal"><div><p class="label">Hire me</p><div class="hire-t">{e(h['title'])}</div></div>
-    <ul>{items}</ul><div class="hire-cta"><a class="btn btn-primary" href="mailto:{e(SITE['email'])}">{ICON['mail']} Email me</a>{cal}</div></div>"""
-
-
-def terminal():
-    rows = SITE.get("terminal", [])
-    lines = "".join(f'<div class="tl" style="--d:{i}"><span class="tn">{e(r[0])}</span><span class="tv">{e(r[1])}</span><span class="ok">PASS</span></div>' for i, r in enumerate(rows))
-    return f"""<div class="term reveal" aria-label="Evaluation results summary">
-    <div class="term-bar"><i></i><i></i><i></i><span>~/portfolio · make eval</span></div>
-    <div class="term-body"><div class="tl cmd" style="--d:0"><span class="p">$</span> make eval --all --gate</div>{lines}
-    <div class="tl gate" style="--d:{len(rows)+1}">release gate: <b>SHIP</b> <span class="cur"></span></div></div>
-  </div>"""
+def showcase(p):
+    key = p['slug']
+    if key == 'llm-evals-toolkit':
+        art = '<div class="matrix" aria-hidden="true">' + '<i></i>'*24 + '</div><strong>75% → 100%</strong><span>Tool-use pass rate · 24 cases</span>'
+    elif key == 'ai-tutor-rag':
+        art = '<div class="compare"><span>One pass</span><i style="--score:78%"></i><b>78%</b><span>Agent</span><i style="--score:91%"></i><b>91%</b></div><span>Answer accuracy · 57 questions</span>'
+    else:
+        art = f'<img loading="lazy" src="{p["poster"]}" alt="Recorded comparison of a vehicle before and after plate blurring">'
+    return f"""<article class="tile spotlight"><a href="projects/{key}.html" class="visual {key}" tabindex="-1" aria-hidden="true">{art}</a>
+<div class="story"><small>{e(CATS[p['category']])}</small>
+<h3><a href="projects/{key}.html">{e(p['title'])}</a></h3>
+<p>{e(p['short'])}</p>
+<div class="card-foot"><a class="link-btn pri" href="projects/{key}.html" aria-label="Case study for {e(p['title'])}">Case study {ICON['arrow']}</a>
+<a class="link-btn" href="{e(p['repo'])}" aria-label="Code for {e(p['title'])}">{ICON['gh']} Code</a></div></div></article>"""
 
 
 def build_index():
     s = SITE
-    stats = "".join(f'<div><div class="stat-num" data-count="{x["value"]}" data-suffix="{e(x["suffix"])}">{x["value"]}{e(x["suffix"])}</div><div class="stat-lab">{e(x["label"])}</div></div>' for x in s["stats"])
-    half = len(s["stack"]) // 2
-    row = lambda items: "".join(f'<span class="chip">{e(t)}</span>' for t in items)
-    m1, m2 = row(s["stack"][:half]), row(s["stack"][half:])
-    feats = "\n".join(featured_card(p, i, "") for i, p in enumerate(FEATURED))
-    counts = {c: sum(1 for p in PROJECTS if p["category"] == c) for c in CATS}
-    filt = f'<button class="filter" data-cat="all" aria-pressed="true">All<span class="count">{len(PROJECTS)}</span></button>' + "".join(
-        f'<button class="filter" data-cat="{c}" aria-pressed="false">{e(l)}<span class="count">{counts[c]}</span></button>' for c, l in CATS.items() if counts[c])
-    cards = "\n".join(project_card(p, "") for p in FEATURED + REST)
-    prs = "".join(f'<div class="tile pr reveal"><div class="ico">0{i+1}</div><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></div>' for i, x in enumerate(s["principles"]))
-    exps = "".join(f'<div class="tile exp reveal{" current" if i == 0 else ""}"><div class="when">{e(x["when"])}</div><div><h3>{e(x["role"])}</h3><div class="org">{e(x["org"])}</div><p>{e(x["text"])}</p></div></div>' for i, x in enumerate(s["experience"]))
-    resume = f'<a class="btn" href="{e(s["resume"])}" target="_blank" rel="noopener">Résumé {ICON["ext"]}</a>' if s.get("resume") else ""
-    words = json.dumps(["agentic AI systems", "RAG you can cite", "LLM evaluation", "computer vision in production"])
-    desc = f"{s['name']}: {s['role']}. {s['intro']}"
-    out = head(f"{s['name']} · {s['role']}", desc, "", s["site_url"]) + nav("") + f"""
+    counts = {c: sum(p["category"] == c for p in REST) for c in CATS}
+    cats = {"all":"All", **CATS}
+    filt = "".join(f'<button type="button" class="filter" data-cat="{c}" aria-pressed="{str(c=="all").lower()}">{e(label)} <span class="count">{len(REST) if c=="all" else counts[c]}</span></button>' for c,label in cats.items() if c=="all" or counts[c])
+    cards = "\n".join(project_card(p, "") for p in REST)
+    feats = "\n".join(showcase(p) for p in FEATURED)
+    prs = "".join(f'<div class="tile pr"><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></div>' for x in s["principles"])
+    exps = "".join(f'<div class="tile exp{" current" if i == 0 else ""}"><div class="when">{e(x["when"])}</div><div><h3>{e(x["role"])}</h3><div class="org">{e(x["org"])}</div><p>{e(x["text"])}</p></div></div>' for i,x in enumerate(s["experience"]))
+    out = head(s['name']+' · AI/ML Engineer',s['intro'],'',s['site_url']) + nav("") + f"""
 <main id="main">
-<section class="hero" id="top"><canvas id="net" aria-hidden="true"></canvas><div class="wrap">
-  <div class="hero-grid"><div>
-  <span class="badge"><span class="pulse"></span>{e(s['available'])}</span>
-  <h1>{e(s['headline'])}</h1>
-  <p class="who">&gt; {e(s['name'])} · {e(s['role'])}<br>&gt; building <span class="typed" data-words='{e(words)}'></span></p>
-  <p class="lede">{e(s['intro'])}</p>
-  <div class="cta-row">
-    <a class="btn btn-primary" href="#work">See the work {ICON['arrow']}</a>
-    <a class="btn" href="mailto:{e(s['email'])}">{ICON['mail']} Get in touch</a>
-    {('<a class="btn" href="' + e(s['calendar']) + '" target="_blank" rel="noopener">' + ICON['cal'] + ' Book a call</a>') if s.get('calendar') else ''}
-    {resume}
-  </div>
-  </div>
-  {hero_demo() or terminal()}
-  </div>
-  <div class="bento">
-    <div class="tile t-now reveal"><p class="label">Now</p><div class="now-role">{e(s['now']['title'])}</div><div class="now-org">{e(s['now']['org'])}</div><p class="now-text">{e(s['now']['text'])}</p></div>
-    <div class="tile t-stat reveal">{stats}</div>
-    <div class="tile t-stack reveal"><p class="label">Tools I ship with</p>
-      <div class="marquee"><div class="marquee-track">{m1}</div><div class="marquee-track" aria-hidden="true">{m1}</div></div>
-      <div class="marquee rev"><div class="marquee-track">{m2}</div><div class="marquee-track" aria-hidden="true">{m2}</div></div>
-    </div>
-    <div class="tile t-loc reveal"><p class="label">Find me</p><div class="links-col">
-      <a href="{e(s['github'])}" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">{ICON['gh']} GitHub</span>{ICON['ext']}</a>
-      <a href="{e(s['linkedin'])}" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">{ICON['in']} LinkedIn</span>{ICON['ext']}</a>
-      {('<a href="' + e(s['calendar']) + '" target="_blank" rel="noopener"><span style="display:flex;gap:10px;align-items:center">' + ICON['cal'] + ' Book a call</span>' + ICON['ext'] + '</a>') if s.get('calendar') else ''}
-      <a href="mailto:{e(s['email'])}"><span style="display:flex;gap:10px;align-items:center">{ICON['mail']} <span class="lab">{e(s['email'])}</span></span></a>
-    </div></div>
-  </div>
-  {hire_strip()}
+<section id="top" class="hero"><div class="wrap hero-grid">
+<div><span class="badge"><span class="pulse"></span>Open to AI/ML and applied scientist roles</span>
+<h1>{e(s['headline'])}</h1>
+<p class="lede">{e(s['intro'])}</p>
+<div class="cta-row"><a class="btn btn-primary" href="#work">Selected work {ICON['arrow']}</a>
+<a class="btn" href="{s['resume']}" target="_blank" rel="noopener">View résumé {ICON['ext']}</a></div></div>
+<div class="experiment">
+<div class="lab"><span>Sales Report Auditor</span><span>Nov 2011</span></div>
+<h2>What changes when you require a customer ID?</h2>
+<div class="switch" role="group" aria-label="Sales included"><button type="button" data-scope="all" aria-pressed="true">All sales</button><button type="button" data-scope="id" aria-pressed="false">With ID only</button></div>
+<div aria-live="polite" aria-atomic="true"><strong id="amount">£1,461,756.25</strong>
+<div class="total-bar" aria-hidden="true"><i></i><i></i></div>
+<p id="meaning">84,445 eligible lines. The amber segment covers sales without a customer ID.</p></div>
+<div class="lab"><span>UCI Online Retail</span><a href="#product">See the audit →</a></div></div>
 </div></section>
-
 <section class="section" id="work"><div class="wrap">
-  <div class="sec-head"><div><p class="eyebrow">// featured work</p><h2>Five systems, five numbers<br>that moved.</h2></div>
-  <p>Each one ships with a labelled test set, a baseline and a reproducible result. Open a case study for the problem, the architecture and what I would do next.</p></div>
-  <div class="feat-grid">
-{feats}
-  </div>
-</div></section>
-
+<div class="sec-head"><h2>Selected work</h2><a class="jump" href="#projects">Browse {len(REST)} more projects ↓</a></div>
+<div class="stories">{feats}</div></div></section>
+<section class="section" id="product"><div class="wrap"><div class="tile product">
+<div><small>Live on Agensi · Developer tool</small><h2>Sales Report Auditor<br>for CSV and SQL</h2>
+<p>Why did two November sales reports differ by £329,348.51? A filter excluded 18,861 invoice lines without customer IDs. That explains 22.53% of net sales in this public dataset.</p>
+<p>Ask your agent to check the totals, show its SQL and export a report. File analysis runs locally with Python 3.11+ and SQLite 3.37+.</p>
+<div class="cta-row"><a class="btn btn-primary" href="{s['product_url']}">View on Agensi {ICON['ext']}</a>
+<a class="btn" href="assets/sales-audit-report.pdf">Sample PDF {ICON['ext']}</a></div>
+</div><div><video controls preload="none" playsinline poster="assets/img/sales-report-auditor.png" src="assets/video/sales-report-auditor.mp4" aria-label="Sales audit walkthrough with on-screen text"></video>
+<div class="caption">43-second walkthrough · <a href="projects/sql-query-env.html">Original OpenEnv project ↗</a></div>
+<div class="caption">Adapted from <a href="https://doi.org/10.24432/C5BW33">D. Chen, Online Retail (2015)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></div></div></section>
+<section class="section" id="experience"><div class="wrap"><div class="sec-head"><h2>Experience &amp; education</h2><a class="jump" href="{s['resume']}">Résumé PDF ↗</a></div><div class="timeline">{exps}</div></div></section>
 <section class="section" id="projects"><div class="wrap">
-  <div class="sec-head"><div><p class="eyebrow">// everything else</p><h2>All projects</h2></div><div class="filters" role="group" aria-label="Filter projects">{filt}</div></div>
-  <div class="grid">
-{cards}
-  </div>
-</div></section>
-
-<section class="section" id="approach"><div class="wrap">
-  <div class="sec-head"><div><p class="eyebrow">// working style</p><h2>How I work</h2></div></div>
-  <div class="pr-grid">{prs}</div>
-</div></section>
-
-<section class="section" id="experience"><div class="wrap">
-  <div class="sec-head"><div><p class="eyebrow">// experience</p><h2>Where I've worked</h2></div></div>
-  <div class="timeline">{exps}</div>
-</div></section>
-
+<details class="library"><summary><span>More projects <b>{len(REST)}</b></span></summary>
+<div class="filters" role="group" aria-label="Filter projects">{filt}</div>
+<div class="grid">{cards}</div></details></div></section>
+<section class="section" id="approach"><div class="wrap"><div class="sec-head"><h2>How I work</h2></div><div class="pr-grid">{prs}</div></div></section>
 <section class="section" id="contact"><div class="wrap">
   <div class="tile contact reveal">
     <p class="eyebrow">// contact</p>
-    <h2>Building something with <span class="grad-text">AI</span>?</h2>
-    <p>I'm open to AI/ML engineer and applied scientist roles, and to scoped freelance work on agents, RAG, evaluation and computer vision.</p>
+    <h2>What does your team need to <span class="grad-text">ship</span>?</h2>
+    <p>I’m open to AI/ML engineering and applied scientist roles, remote or with relocation. Tell me about a model you need to deploy or an agent you need to trust.</p>
     <div class="cta-row">
       <a class="btn btn-primary" href="mailto:{e(s['email'])}">{ICON['mail']} {e(s['email'])}</a>
       {('<a class="btn" href="' + e(s['calendar']) + '" target="_blank" rel="noopener">' + ICON['cal'] + ' Book a call</a>') if s.get('calendar') else ''}
@@ -326,10 +234,18 @@ def build_project(p, i):
     approach = ""
     if p.get("approach"):
         approach = '<div class="tile reveal"><h2>What I built</h2><ol>' + "".join(f"<li>{e(a)}</li>" for a in p["approach"]) + "</ol></div>"
+    evidence = ""
+    if p.get("limit"):
+        evidence = f'<div class="tile"><h2>Limits and next test</h2><p>{e(p["limit"])}</p><p><b>Next experiment</b> · {e(p["next_test"])}</p></div>'
+    extra = ""
+    if p.get("extra_repo"):
+        extra = f'<a class="btn" href="{e(p["extra_repo"])}">{ICON["gh"]} Blood cell detection</a>'
+    if p["slug"] == "sql-query-env":
+        extra = '<a class="btn" href="../#product">Sales Report Auditor ↗</a>'
     if p.get("video"):
         pst = p.get("poster") or p.get("cover")
         poster = f' poster="{root}{e(pst)}"' if pst else ""
-        demo = f'<div class="tile media-tile reveal"><video src="{root}{e(p["video"])}" controls muted loop playsinline preload="metadata"{poster}></video><div class="cap">{e(p.get("video_label") or "Demo recording of the running system")}</div></div>'
+        demo = f'<div class="tile media-tile" id="demo"><video src="{root}{e(p["video"])}" controls muted playsinline preload="none"{poster}></video><div class="cap">{e(p.get("video_label") or "Demo recording of the running system")}</div></div>'
     else:
         demo = '<div class="demo-slot reveal"><div><b>Demo video coming soon.</b><br>A 60-second walkthrough of the running system will sit here.</div></div>'
         if p.get("cover"):
@@ -340,22 +256,22 @@ def build_project(p, i):
         demo += f'<div class="tile media-tile reveal"><object class="deck-embed" data="{e(u)}#view=FitH" type="application/pdf" aria-label="Pitch deck"><a href="{e(u)}">Open the pitch deck (PDF)</a></object><div class="cap">Pitch deck · <a href="{e(u)}" target="_blank" rel="noopener">open full screen</a></div></div>'
     stack = "".join(f'<span class="chip sm">{e(t)}</span>' for t in p["stack"])
     deck = f'<a class="btn" href="{e(deck_url(p, root))}" target="_blank" rel="noopener">{ICON["deck"]} Pitch deck</a>' if p.get("deck") else ""
-    desc = f"{p['title']}: {p['subtitle']}. {p['tagline']}"
-    out = head(f"{p['title']} · {SITE['name']}", desc, root, f"{SITE['site_url']}projects/{p['slug']}.html", p.get("cover") or p.get("image", "")) + nav(root) + f"""
+    desc = p["tagline"] or p["subtitle"]
+    out = head(f"{p['title']} · {SITE['name']}", desc, root, f"{SITE['site_url']}projects/{p['slug']}.html", p.get("share") or p.get("cover") or p.get("image", "")) + nav(root) + f"""
 <main id="main"><div class="wrap">
 <section class="cs-hero">
-  <a class="crumb" href="{root}#work">← All work</a>
+  <a class="crumb" href="{root}#work">← Selected work</a>
   <p class="eyebrow" style="margin-top:22px">// {e(CATS[p['category']]).lower()}</p>
   <h1>{e(p['title'])}</h1>
   <p class="sub">{e(p['subtitle'])}</p>
   <p class="tagline">{e(p['tagline'])}</p>
   <div class="cta-row" style="margin-top:22px">
-    {'' if p.get('hide_repo') else f'<a class="btn btn-primary" href="{e(p["repo"])}" target="_blank" rel="noopener">{ICON["gh"]} View the code</a>'}{deck}
+    {'' if p.get('hide_repo') else f'<a class="btn btn-primary" href="{e(p["repo"])}" target="_blank" rel="noopener">{ICON["gh"]} {("Ultrasound code" if p.get("extra_repo") else "View the code")}</a>'}{extra}<a class="btn" href="#demo">{ICON['play']} Watch demo</a>{deck}
   </div>
   <div class="cs-metrics">{metrics}</div>
 </section>
 <div class="cs-grid">
-  <div class="cs-main">{problem}{demo}{flow}{approach}{img}</div>
+  <div class="cs-main">{problem}{approach}{evidence}{flow}{img}{demo}</div>
   <aside class="cs-side">
     <div class="tile"><h3>Stack</h3><div class="tags">{stack}</div></div>
     <div class="tile"><h3>Links</h3><div class="links-col">

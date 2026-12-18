@@ -59,16 +59,16 @@
     "title": "Inventory Planning Agent on AWS",
     "subtitle": "Tells a planner what to reorder, when and how much",
     "category": "agents",
-    "featured": true,
-    "tagline": "An LLM agent backed by real inventory maths (safety stock, reorder point, EOQ) instead of model guesses. Gradio UI, FastAPI backend, deployed to ECS Fargate with CloudFormation and an OIDC GitHub Actions pipeline.",
+    "featured": false,
+    "tagline": "A 365-day simulation across 40 synthetic SKUs held 78% less inventory. The fill rate was 99.7% versus 99.6% under the baseline rule. I deployed the planning agent on AWS ECS Fargate.",
     "metrics": [
       {
         "value": "-78%",
-        "label": "inventory held ($98k vs $448k)"
+        "label": "inventory held in simulation ($98k vs $448k)"
       },
       {
         "value": "99.7%",
-        "label": "fill rate, same as the rule it replaced"
+        "label": "simulated fill rate vs 99.6% baseline"
       },
       {
         "value": "26/26",
@@ -105,19 +105,21 @@
     "deck": "assets/decks/inventory-agent-aws.pdf",
     "cover": "",
     "poster": "assets/img/poster-inventory-agent-aws.jpg",
-    "video_label": "Demo recording of the running system"
+    "video_label": "Demo recording of the running system",
+    "limit": "These are simulated policy outcomes. Real demand and supplier performance could change both inventory and service levels.",
+    "next_test": "Back-test on unseen demand and measure the worst-served SKUs during supplier delays."
   },
   {
     "slug": "ai-tutor-rag",
     "title": "AI Tutor: Agentic RAG",
-    "subtitle": "Docs tutor for YOLO, Supervision and LangGraph with a link for every claim",
+    "subtitle": "When should a documentation assistant search again?",
     "category": "rag",
     "featured": true,
-    "tagline": "An agent decides when to search, what to search for and when to open a page and read further, instead of the usual retrieve-once-and-hope pipeline. 350 pages, about 5k heading-aware chunks, hybrid BM25 + dense retrieval.",
+    "tagline": "I compared an agent that can search again with a single retrieval pass on YOLO, Supervision and LangGraph documentation. Correctness rose from 78% to 91% on the 57 in-scope questions.",
     "metrics": [
       {
-        "value": "91%",
-        "label": "answers correct (one-shot RAG 78%)"
+        "value": "91% vs 78%",
+        "label": "correct on 57 in-scope questions"
       },
       {
         "value": "0.91",
@@ -125,7 +127,7 @@
       },
       {
         "value": "60",
-        "label": "labelled questions"
+        "label": "labelled questions in the full set"
       }
     ],
     "problem": "One-shot RAG fails on how-to and multi-library questions: one search rarely covers them, and the answer drifts from the docs.",
@@ -158,7 +160,11 @@
     "deck": "assets/decks/ai-tutor-rag-app.pdf",
     "cover": "",
     "poster": "assets/img/poster-ai-tutor-rag-app.jpg",
-    "video_label": "Demo recording of the running system"
+    "video_label": "Demo recording of the running system",
+    "limit": "The agent took 7.5 seconds versus 3.9 seconds for one-shot retrieval and used more tokens. The small evaluation covers three documentation sets.",
+    "next_test": "Route straightforward questions through one retrieval pass and benchmark the impact on latency and accuracy.",
+    "short": "On 57 in-scope questions, searching again improved correctness at the cost of slower answers.",
+    "share": "assets/img/share-tutor.png"
   },
   {
     "slug": "agent-guardrails-observability",
@@ -218,10 +224,10 @@
   {
     "slug": "license-plate-blurring",
     "title": "License-Plate Privacy Blurring",
-    "subtitle": "Street-view anonymiser with a recall-first detector",
+    "subtitle": "How many licence plates slip through a privacy filter?",
     "category": "cv",
     "featured": true,
-    "tagline": "YOLOv8n fine-tuned for licence plates, with a threshold chosen for recall (a missed plate is a privacy leak) and adaptive blur, packaged as a command-line anonymiser.",
+    "tagline": "I fine-tuned a YOLOv8n detector and adjusted its confidence threshold to catch more plates. The command-line tool applies a blur scaled to the size of each plate.",
     "metrics": [
       {
         "value": "0.90",
@@ -263,7 +269,11 @@
     "metrics_note": "",
     "cover": "assets/img/plate-hero.jpg",
     "poster": "assets/img/poster-license-plate-privacy-blurring.jpg",
-    "video_label": "Demo recording of the running system"
+    "video_label": "Demo recording of the running system",
+    "limit": "At confidence 0.10, recall is approximately 94%. Lower thresholds can blur unrelated regions. Clear, close-up shots in the separate OpenALPR set are easier than many street scenes.",
+    "next_test": "Measure misses by plate size, glare and viewing angle, then review false positives at each threshold.",
+    "short": "A lower detection threshold catches more plates. It also risks blurring unrelated details.",
+    "share": "assets/img/share-vision.png"
   },
   {
     "slug": "finance-research-agent",
@@ -372,12 +382,12 @@
     "title": "Bug-Fixing Agent",
     "subtitle": "Test-driven agent that fixes failing tests on its own",
     "category": "agents",
-    "featured": true,
-    "tagline": "Reproduces the failure, localises suspect files, patches and re-runs tests until they pass. Scored on a 32-task benchmark with hidden tests, including misleading tracebacks, multi-bug and issue-only tasks.",
+    "featured": false,
+    "tagline": "The agent reproduces failures, patches Python and reruns tests in a sandbox. Claude Sonnet solved 20 core and 12 harder synthetic tasks against hidden tests.",
     "metrics": [
       {
         "value": "32/32",
-        "label": "hidden-test benchmark solved (Claude Sonnet)"
+        "label": "synthetic tasks solved by Sonnet across 20 core and 12 harder cases"
       },
       {
         "value": "31/32",
@@ -416,7 +426,9 @@
     "deck": "assets/decks/bug-fixing-agent.pdf",
     "cover": "",
     "poster": "assets/img/poster-bug-fixing-agent.jpg",
-    "video_label": "Demo recording of the running system"
+    "video_label": "Demo recording of the running system",
+    "limit": "The synthetic projects are small. The perfect Sonnet result on these 32 tasks does not establish performance on large repositories.",
+    "next_test": "Replay historical fixes on larger open-source repositories, holding the original regression tests back from the agent."
   },
   {
     "slug": "meeting-notes-agent",
@@ -573,25 +585,25 @@
   {
     "slug": "llm-evals-toolkit",
     "title": "LLM Evals Toolkit",
-    "subtitle": "Test LLM agents the way you test software",
+    "subtitle": "Would a support agent refund a nonexistent order?",
     "category": "evals",
     "featured": true,
-    "tagline": "Code checks wherever a rule can decide, an LLM judge for what a rule can't, judge calibration against human labels, and confidence intervals so a +5% isn't mistaken for progress.",
+    "tagline": "Four unsafe refund calls surfaced in a 24-case support benchmark. After I added order and return-window checks, the tool-use pass rate rose from 75% to 100%.",
     "metrics": [
       {
-        "value": "kappa 0.53",
-        "label": "judge vs human agreement, measured before trusting it"
+        "value": "4",
+        "label": "unsafe refund calls caught in v1"
       },
       {
-        "value": "+25 pts",
-        "label": "tool-use gain confirmed (p = 0.031)"
+        "value": "75% → 100%",
+        "label": "tool-use pass rate across 24 cases"
       },
       {
-        "value": "CI gate",
-        "label": "per-tag release gate that fails the build"
+        "value": "0.53",
+        "label": "Cohen’s kappa for judge vs human labels"
       }
     ],
-    "problem": "Most agent evals send everything to an unchecked LLM judge and report pass rates without error bars. On a 25-case eval, one flipped case moves the pass rate by 4 points.",
+    "problem": "A support agent could call the refund tool without confirming that the order existed, had arrived or was still eligible. A polite reply could hide an unsafe action.",
     "approach": [
       "Deterministic scorers first: contains, regex, JSON, tool-call assertions and latency, exact and free.",
       "Rubric LLM judge, calibrated against human labels (TPR, TNR, Cohen's kappa) with a bias-corrected pass rate.",
@@ -619,7 +631,11 @@
     "deck": "assets/decks/llm-evals-toolkit.pdf",
     "cover": "",
     "poster": "assets/img/poster-llm-evals-toolkit.jpg",
-    "video_label": "Demo recording of the running system"
+    "video_label": "Demo recording of the running system",
+    "limit": "This is a small simulated store. The paired tool-use comparison had p = 0.031. The judge-quality change was inconclusive (p = 0.250). Calibration used the same 24 labels.",
+    "next_test": "Give the judge the complete policy and repeat calibration on a separate labelled set.",
+    "short": "Four unsafe refund calls exposed a gap in the support agent’s order checks.",
+    "share": "assets/img/share-evals.png"
   },
   {
     "slug": "code-generation-agent",
@@ -823,21 +839,21 @@
     "slug": "sql-query-env",
     "title": "SQL Query Environment",
     "subtitle": "RL environment for text-to-SQL agents (OpenEnv)",
-    "category": "rag",
+    "category": "agents",
     "featured": false,
-    "tagline": "Agents answer business questions by writing SQLite and get graded, shaped rewards over multiple attempts. Destructive SQL is rejected and penalised. Live on Hugging Face Spaces.",
+    "tagline": "An OpenEnv environment grades SQLite answers to business questions. Each attempt returns feedback so an agent can revise its query. The environment inspired the separate Sales Report Auditor product.",
     "metrics": [
       {
-        "value": "Multi-turn",
-        "label": "feedback per attempt"
+        "value": "3",
+        "label": "built-in customer and order exercises"
       },
       {
-        "value": "Shaped",
-        "label": "rewards usable for RL"
+        "value": "5",
+        "label": "attempts per question by default"
       },
       {
-        "value": "Live",
-        "label": "on Hugging Face Spaces"
+        "value": "SQLite",
+        "label": "execution and result grading"
       }
     ],
     "problem": "Most text-to-SQL benchmarks score one shot; analysts iterate.",
@@ -865,7 +881,9 @@
     "deck": "assets/decks/sql-query-env.pdf",
     "cover": "",
     "poster": "assets/img/poster-sql-query-env.jpg",
-    "video_label": "Demo recording of the running system"
+    "video_label": "Demo recording of the running system",
+    "limit": "The repository provides an evaluation environment. The separate Agensi skill uses feedback to revise queries and does not train a model.",
+    "next_test": "Compare first-attempt and final accuracy on unfamiliar schemas and track which feedback actually helps."
   },
   {
     "slug": "vehicle-counting",
@@ -990,7 +1008,8 @@
     "deck": "assets/decks/ultrasound-landmark-segmentation.pdf",
     "cover": "",
     "poster": "assets/img/poster-ultrasound-landmark-segmentation.jpg",
-    "video_label": "Walk-through of the findings"
+    "video_label": "Walk-through of the findings",
+    "extra_repo": "https://github.com/yugandhard007/wbc-detection-blood-smears"
   },
   {
     "slug": "ad-click-prediction",
@@ -1069,7 +1088,6 @@
     "image": "assets/img/co2-leaderboard.png",
     "deck": "assets/decks/co2-emission-analysis.pdf",
     "cover": "",
-    "hide_repo": true,
     "video": "assets/video/co2-emission-analysis.mp4",
     "poster": "assets/img/poster-co2-emission-analysis.jpg",
     "video_label": "Walk-through of the findings"

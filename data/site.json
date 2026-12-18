@@ -2,32 +2,15 @@
   "name": "Yugandhar Dhande",
   "initials": "YD",
   "role": "AI / ML Engineer",
-  "headline": "I build AI systems that are measured, not just demoed.",
-  "intro": "Agentic AI, RAG and computer vision, taken from the first data audit to a deployed service, with an eval suite that says whether a change actually helped.",
+  "headline": "I build computer vision systems and test how AI agents fail.",
+  "intro": "I’m a founding AI/ML engineer at OWNE Intelligence. I lead a team of interns and build detection and OCR systems on Google Cloud.",
   "location": "Pune, India",
   "email": "yugandhar.dhande.ds@gmail.com",
   "github": "https://github.com/yugandhard007",
   "linkedin": "https://www.linkedin.com/in/yugandhar-dhande/",
-  "resume": "",
+  "resume": "assets/Yugandhar-Dhande-Resume.pdf",
   "site_url": "https://yugandhard007.github.io/",
   "available": "Open to AI/ML engineer and applied scientist roles",
-  "stats": [
-    {
-      "value": 12,
-      "suffix": "",
-      "label": "AI agents built and benchmarked"
-    },
-    {
-      "value": 25,
-      "suffix": "+",
-      "label": "end-to-end projects on GitHub"
-    },
-    {
-      "value": 300,
-      "suffix": "+",
-      "label": "labelled eval cases across projects"
-    }
-  ],
   "now": {
     "title": "Founding Engineer (AI/ML)",
     "org": "OWNE Intelligence FZCO",
@@ -38,19 +21,19 @@
       "role": "Founding Engineer (AI/ML)",
       "org": "OWNE Intelligence FZCO",
       "when": "Jul 2026 – Present",
-      "text": "Building a production computer-vision platform on Google Cloud end to end: data pipelines, detection and OCR models, evaluation on frozen holdouts, and the cloud platform. Lead a team of interns."
+      "text": "I lead a team of interns and build a computer vision platform on Google Cloud. I work on the data pipelines, detection and OCR models, and evaluation on fixed test sets."
     },
     {
       "role": "Freelance AI Engineer, Agentic Systems",
       "org": "Mindrift (Toloka)",
       "when": "Jan 2026 – Jul 2026",
-      "text": "Designed and evaluated multi-step tool-use agent trajectories for LLM training: tool-call correctness, argument schemas, task completion and error recovery, with gold trajectories and rubrics."
+      "text": "Designed and evaluated multi-step examples for training tool-using AI agents. Checked arguments, task completion and error recovery against reference answers and scoring rubrics."
     },
     {
       "role": "Assistant Professor",
       "org": "Chinmaya Vishwa Vidyapeeth, Kochi",
       "when": "Aug 2024 – Oct 2025",
-      "text": "Taught Machine Learning, Deep Learning, Computer Vision and Image Processing; won a Rs 1 lakh research grant for an AI project."
+      "text": "Taught machine learning, deep learning and computer vision. Supervised student projects and won a ₹1 lakh AI research grant."
     },
     {
       "role": "M.Tech, Data Science",
@@ -67,20 +50,20 @@
   ],
   "principles": [
     {
-      "title": "Own it end to end",
-      "text": "Data, model, API, infrastructure, CI and the README. I take a product from nothing to running without waiting for hand-offs."
+      "title": "Define the failure",
+      "text": "I start with a decision the system could get wrong, like issuing a refund for an order that never existed."
     },
     {
-      "title": "Measure before claiming",
-      "text": "Every project ships with a labelled test set, a baseline and a number. If a change can't move the number, it doesn't ship."
+      "title": "Build a baseline",
+      "text": "I compare the agent with a simpler method on the same inputs, then inspect what changed."
     },
     {
-      "title": "Cost and latency are features",
-      "text": "Cost per query, p50 latency and token use are tracked per request. Money, maths and permissions live in tested code, not in the prompt."
+      "title": "Check the evaluator",
+      "text": "I use code for rules and arithmetic. For subjective judgements, I measure how often the model agrees with human labels."
     },
     {
-      "title": "Async-friendly writing",
-      "text": "Clear READMEs, architecture notes and eval reports, so a team in another time zone can pick up the work. Every repo here is the proof."
+      "title": "Show the trade-off",
+      "text": "I report the cost of a change, whether it means slower answers, more false positives or extra review work."
     }
   ],
   "stack": [
@@ -114,32 +97,8 @@
   "headline_alt": "",
   "featured_order": [
     "llm-evals-toolkit",
-    "ai-tutor-rag",
-    "bug-fixing-agent",
-    "inventory-agent-aws",
-    "license-plate-blurring"
-  ],
-  "terminal": [
-    [
-      "bug-fixing-agent",
-      "32/32 solved on hidden tests"
-    ],
-    [
-      "ai-tutor-rag",
-      "91% correct vs 78% one-shot"
-    ],
-    [
-      "inventory-agent",
-      "78% less stock, 99.7% fill"
-    ],
-    [
-      "license-plate",
-      "mAP50 0.90 · recall ~0.94"
-    ],
-    [
-      "llm-evals",
-      "tool use +25 pts, p = 0.031"
-    ]
+    "license-plate-blurring",
+    "ai-tutor-rag"
   ],
   "hire": {
     "title": "Founding AI engineer, 0 → 1",
@@ -150,5 +109,5 @@
     ]
   },
   "calendar": "https://calendly.com/yugandhar-dhande-ds",
-  "hero_demo": "license-plate-blurring"
+  "product_url": "https://www.agensi.io/skills/sales-report-auditor-for-csv-and-sql"
 }
