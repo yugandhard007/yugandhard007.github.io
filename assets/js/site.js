@@ -93,17 +93,6 @@
     draw();
   }
 
-  // Static results from the November export, with the two verified totals.
-  const scopes = $$("[data-scope]");
-  scopes.forEach(b => b.addEventListener("click", () => {
-    const filtered = b.dataset.scope === "id";
-    scopes.forEach(s => s.setAttribute("aria-pressed", String(s === b)));
-    $(".experiment").classList.toggle("filtered", filtered);
-    $("#amount").textContent = filtered ? "£1,132,407.74" : "£1,461,756.25";
-    $("#meaning").textContent = filtered
-      ? "65,584 lines remain. The filter leaves out £329,348.51, or 22.53% of net sales."
-      : "84,445 eligible lines. The amber segment covers sales without a customer ID.";
-  }));
   function showLibrary() {
     if (location.hash === "#projects" && $(".library")) $(".library").open = true;
   }

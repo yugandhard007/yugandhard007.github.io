@@ -69,7 +69,7 @@ def nav(root):
     return f"""<header class="nav"><div class="wrap">
   <a class="logo" href="{home}" aria-label="Home"><span class="logo-mark">{e(SITE['initials'])}</span><span>{e(SITE['name'])}</span></a>
   <nav class="nav-links" aria-label="Main">
-    <a href="{root}#work">Work</a><a href="{root}#product">Product</a><a href="{root}#experience">Experience</a><a href="{root}#projects">Projects</a><a href="{root}#contact">Contact</a>
+    <a href="{root}#work">Work</a><a href="{root}#product">Try products</a><a href="{root}#experience">Experience</a><a href="{root}#projects">Projects</a><a href="{root}#contact">Contact</a>
   </nav>
   <div style="display:flex;gap:8px;align-items:center">
     <a class="mail-short" href="mailto:{e(SITE['email'])}" aria-label="Email Yugandhar">{ICON["mail"]}</a>
@@ -83,6 +83,7 @@ def nav(root):
 def search_index(root):
     items = [{"t": p["title"], "d": p["subtitle"], "k": CATS[p["category"]], "u": f"{root}projects/{p['slug']}.html"} for p in PROJECTS]
     items += [
+        {"t": "LOOM fitting room", "d": "Shopify, fashion, storefront", "k": "Product", "u": f"{root}#loom"},
         {"t": "Sales Report Auditor for CSV and SQL", "d": "Reconciliation, refunds, Agensi, reporting, product demo", "k": "Product", "u": f"{root}#product"},
         {"t": "Interactive plate demo", "d": "YOLO detection, privacy and thresholds", "k": "Demo", "u": f"{root}#vision-demo"},
         {"t": "Experience", "d": "Roles and education", "k": "Section", "u": f"{root}#experience"},
@@ -176,7 +177,7 @@ def build_index():
 <h1>{e(s['headline'])}</h1>
 <p class="lede">{e(s['intro'])}</p>
 <div class="cta-row"><a class="btn btn-primary" href="#work">Selected work {ICON['arrow']}</a>
-<a class="btn" href="#contact">Get in touch {ICON["mail"]}</a></div></div>
+<a class="btn" href="#product">Try products ↓</a></div></div>
 <article id="vision-demo" class="detector" aria-label="Interactive licence plate detection demo">
   <div class="lens-title"><strong>Licence plate privacy</strong><span>YOLOv8n · Replay</span></div>
   <div class="scene" role="img" aria-label="Two vehicles with plate detection boxes">
@@ -211,23 +212,7 @@ def build_index():
 <section class="section" id="work"><div class="wrap">
 <div class="sec-head"><h2>Selected work</h2><a class="jump" href="#projects">Browse {len(REST)} more projects ↓</a></div>
 <div class="stories">{feats}</div></div></section>
-<section class="section" id="product"><div class="wrap"><div class="tile product">
-<div><small>Live on Agensi · Developer tool</small><h2>Sales Report Auditor<br>for CSV and SQL</h2>
-<p>Why did two sales reports differ by £329,348.51? A customer ID filter excluded 18,861 invoice lines. Toggle the filter to compare November 2011 totals from UCI Online Retail.</p>
-<p>Ask your agent to check the totals, show its SQL and export a report. File analysis runs locally with Python 3.11+ and SQLite 3.37+.</p>
-<div class="cta-row"><a class="btn btn-primary" href="{s['product_url']}">View on Agensi {ICON['ext']}</a>
-<a class="btn" href="assets/sales-audit-report.pdf">Sample PDF {ICON['ext']}</a></div>
-<div class="experiment">
-<div class="lab"><span>Sales Report Auditor</span><span>Nov 2011</span></div>
-
-<div class="switch" role="group" aria-label="Sales included"><button type="button" data-scope="all" aria-pressed="true">All sales</button><button type="button" data-scope="id" aria-pressed="false">With ID only</button></div>
-<div aria-live="polite" aria-atomic="true"><strong id="amount">£1,461,756.25</strong>
-<div class="total-bar" aria-hidden="true"><i></i><i></i></div>
-<p id="meaning">84,445 eligible lines. The amber segment covers sales without a customer ID.</p></div>
-</div>
-</div><div><video controls preload="none" playsinline poster="assets/img/sales-report-auditor.png" src="assets/video/sales-report-auditor.mp4" aria-label="Sales audit walkthrough with on-screen text"></video>
-<div class="caption">43-second walkthrough · <a href="projects/sql-query-env.html">Original OpenEnv project ↗</a></div>
-<div class="caption">Adapted from <a href="https://doi.org/10.24432/C5BW33">D. Chen, Online Retail (2015)</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></div></div></section>
+{(ROOT/'assets/try/section.html').read_text()}
 <section class="section" id="experience"><div class="wrap"><div class="sec-head"><h2>Experience &amp; education</h2></div><div class="timeline">{exps}</div></div></section>
 <section class="section" id="projects"><div class="wrap">
 <details class="library"><summary><span>More projects <b>{len(REST)}</b></span></summary>
