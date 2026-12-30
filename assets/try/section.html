@@ -1,8 +1,8 @@
 <link rel="stylesheet" href="assets/try/demo.css?v=4">
 <section id="product" class="section"><div class="wrap">
-<div class="pmark">PRODUCT LAB <span> / </span> 02 INTERACTIVE DEMOS</div>
+<div class="pmark">PRODUCT LAB <span> / </span> 03 INTERACTIVE DEMOS</div>
 <h2>Try the products</h2>
-<p class="sub">Explore both demos here. Get the full coding agent skills on Agensi.</p>
+<p class="sub">Try the demos here. <a href="#india-trip">Jump to India Trip Planner ↓</a></p>
 <div class="duo">
 <article id="auditor">
 <header><span>01 &nbsp; / &nbsp; DATA ANALYTICS</span><button data-film="Filter-Impact">▷ Walkthrough</button></header>
@@ -34,6 +34,23 @@
 <p class="fine">Saved examples for styling only. No checkout. The full Shopify and JavaScript skill includes instant 2D previews. AI rendering needs a separate service.</p>
 <a class="buy" href="https://www.agensi.io/skills/loom-virtual-fitting-room-for-shopify-custom-stores" target="_blank" rel="noopener">Buy LOOM on Agensi ↗ <strong>$19</strong></a>
 </article></div>
+<article id="india-trip">
+<header><span>03 &nbsp; / &nbsp; TRAVEL</span><button data-film="Trip-Passage">▷ Watch 40s</button></header>
+<div class="trip-top">
+<div class="trip-art"><img src="assets/try/Trip-Cover.png" alt="Gateway of India at sunset" width="1672" height="941" loading="lazy"></div>
+<div><h3>India Trip Planner</h3><p>Where can your group go? Compare three trips in rupees.</p>
+<div class="trip-form">
+<label>From<select id="tr-from"></select></label><label>Month<select id="tr-month"></select></label><label>Travel style<select id="tr-tier"><option value="0">Budget</option><option value="1">Mid-range</option><option value="2">Luxury</option></select></label>
+<label>Group budget (₹)<input type="number" id="tr-cap" min="1" max="99999999" value="40000" inputmode="numeric"></label><label>Travellers<select id="tr-people"></select></label><label>Days<select id="tr-days"></select></label>
+</div></div></div>
+<div class="trip-row"><b>Compare destinations</b><button id="tr-reset">Reset example</button></div>
+<div id="tr-cards"></div>
+<div id="tr-note" role="status"></div>
+<details><summary>How are these estimates calculated?</summary><p>2026 planning estimates, rounded to ₹10 per person. Two people share a room, with a separate room for an odd traveller. Daily expenses cover food, local travel and entry fees. Return travel uses distance bands, with no fare added under 60 km. A 10% buffer is included. Check fares, transfers, opening times and availability before booking.</p></details>
+<div class="trip-row tr-foot"><div><b>Full skill · $9.99 one-time</b><br>Get day-by-day plans in your AI agent with local Python 3.10+.</div><a class="buy" href="https://www.agensi.io/skills/india-trip-planner-group-budget-itinerary" target="_blank" rel="noopener">Buy India Trip Planner on Agensi ↗</a></div>
+</article>
+<link rel="stylesheet" href="assets/try/trip.css">
+<script defer src="assets/try/routes.js"></script><script defer src="assets/try/trip.js"></script>
 <dialog id="labModal"><button id="closeLab">Close ✕</button><div id="insideLab"></div></dialog>
 <noscript>Enable JavaScript for interactive previews. Reports and store links work without it.</noscript>
 </div></section>

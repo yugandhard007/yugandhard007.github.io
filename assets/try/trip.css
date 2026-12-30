@@ -1,0 +1,23 @@
+#product #india-trip{scroll-margin-top:78px;margin-top:20px;background:linear-gradient(135deg,#103535,#0b1c22 60%);--a:#ffcb85;color:#fff3dd;color-scheme:dark}
+#india-trip .trip-top,#india-trip .trip-form,#tr-cards{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+#india-trip .trip-top{grid-template-columns:42% minmax(0,1fr);gap:26px;align-items:center;margin:18px 0}
+.trip-art img{width:100%;height:auto;display:block;border-radius:16px}
+#product #india-trip h3{margin:0;font:normal clamp(30px,3.4vw,48px)/1.05 Georgia}
+#india-trip label{display:block;font-size:12px;color:#d1ddd8}
+#product #india-trip :is(select,input){display:block;margin-top:5px;width:100%;min-width:0;height:42px;border:1px solid #ffffff32;border-radius:9px;padding:6px;background:#10272b;color:#fff;font:500 15px system-ui}
+#india-trip .trip-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tr-card{background:#ffffff07;border:1px solid #ffffff24;border-radius:15px;padding:16px;min-width:0}
+.tr-card strong{font:normal 34px Georgia;display:block;margin:14px 0 2px}
+#india-trip .tr-card small,#india-trip details,.tr-foot{color:#bfd1ce;font-size:13px}
+.tr-balance{font-size:14px;margin-top:8px;color:#8be6cb}
+.tr-warn{color:#ffbc8e}
+.tr-track{height:5px;background:#ffffff21;margin:14px 0;border-radius:6px}
+.tr-track i{display:block;background:#8be6cb;height:100%;border-radius:6px;transition:width .25s}
+.tr-track i.over{background:#ffad79}
+#tr-note{margin:14px 0;color:#ffdb9c;font-size:15px}
+#india-trip summary{cursor:pointer}
+#india-trip .tr-foot{border-top:1px solid #ffffff24;margin:18px 0 0;padding-top:14px}
+.tr-foot b{color:#fff3dd;font-size:16px}
+.tr-foot span{color:#ffc67c}
+@media(max-width:850px){#india-trip .trip-top{grid-template-columns:1fr;gap:15px}.trip-art img{max-width:450px;margin:auto}#tr-cards{grid-template-columns:1fr}.tr-card strong{font-size:29px}#india-trip .trip-form{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}#product #india-trip :is(select,input){font-size:16px}}
+#india-trip .tr-season{display:block;margin:7px 0}#india-trip .tr-warn{font-size:13px}#india-trip .tr-card summary{margin-top:10px;color:#ffcb85}
